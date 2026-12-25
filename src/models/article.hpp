@@ -1,16 +1,12 @@
 #pragma once
 
-#include <cstdint>
-#include <optional>
 #include <string>
 #include <tuple>
 #include <unordered_set>
-#include <vector>
 
 #include <userver/storages/postgres/io/chrono.hpp>
 #include <userver/storages/postgres/io/pg_types.hpp>
 
-#include "profile.hpp"
 #include "user.hpp"
 
 namespace real_medium::models {
@@ -48,44 +44,9 @@ struct FullArticleInfo {
     }
 };
 
-struct TaggedArticleWithProfile {
-    ArticleId articleId;
-    std::string title;
-    std::string slug;
-    std::string body;
-    std::string description;
-    userver::storages::postgres::TimePointTz createdAt;
-    userver::storages::postgres::TimePointTz updatedAt;
-    std::optional<std::vector<std::string>> tags;
-    bool isFavorited;
-    std::int64_t favoritesCount;
-    handlers::Profile authorProfile;
-
-    auto Introspect() {
-        return std::tie(
-            articleId,
-            title,
-            slug,
-            body,
-            description,
-            createdAt,
-            updatedAt,
-            tags,
-            isFavorited,
-            favoritesCount,
-            authorProfile
-        );
-    }
-};
-
 }  // namespace real_medium::models
 
 namespace userver::storages::postgres::io {
-
-template <>
-struct CppToUserPg<real_medium::models::TaggedArticleWithProfile> {
-    static constexpr DBTypeName postgres_name{"real_medium.tagged_article_with_author_profile"};
-};
 
 template <>
 struct CppToUserPg<real_medium::models::FullArticleInfo> {

@@ -1,31 +1,37 @@
 #include "comment.hpp"
 
+#include <utility>
+
+#include <userver/utils/datetime/timepoint_tz.hpp>
+
+#include "models/comment.hpp"
+
 namespace real_medium::dto {
 
-Comment Comment::Parse(const real_medium::models::CachedComment& cachedComment, std::optional<std::string> userId) {
-    Comment comment;
-    comment.id = cachedComment.id;
-    comment.body = cachedComment.body;
-    comment.updatedAt = cachedComment.updated_at;
-    comment.createdAt = cachedComment.created_at;
-    comment.author.username = cachedComment.author.username;
-    comment.author.bio = cachedComment.author.bio;
-    comment.author.image = cachedComment.author.image;
-    comment.author.following = !userId.has_value() ? false : cachedComment.following.count(*userId);
-    return comment;
+handlers::Comment ToComment(models::Comment comment) {
+    return {
+        .id = comment.id,
+        .createdAt = userver::utils::datetime::TimePointTz{comment.created_at.GetUnderlying()},
+        .updatedAt = userver::utils::datetime::TimePointTz{comment.updated_at.GetUnderlying()},
+        .body = std::move(comment.body),
+        .author = std::move(comment.author),
+    };
 }
 
-userver::formats::json::Value
-Serialize(const Comment& comment, userver::formats::serialize::To<userver::formats::json::Value>) {
-    userver::formats::json::ValueBuilder item;
-
-    item["id"] = comment.id;
-    item["createdAt"] = comment.createdAt;
-    item["updatedAt"] = comment.updatedAt;
-    item["body"] = comment.body;
-    item["author"] = comment.author;
-
-    return item.ExtractValue();
+handlers::Comment ToComment(const models::CachedComment& comment, const std::optional<std::string>& user_id) {
+    return {
+        .id = comment.id,
+        .createdAt = userver::utils::datetime::TimePointTz{comment.created_at.GetUnderlying()},
+        .updatedAt = userver::utils::datetime::TimePointTz{comment.updated_at.GetUnderlying()},
+        .body = comment.body,
+        .author =
+            {
+                .username = comment.author.username,
+                .bio = comment.author.bio,
+                .image = comment.author.image,
+                .following = user_id && comment.following.contains(*user_id),
+            },
+    };
 }
 
 }  // namespace real_medium::dto

@@ -20,7 +20,7 @@ public:
     );
 
 protected:
-    userver::formats::json::Value MakeUserResponseWithToken(const models::User& user) const;
+    std::string MakeUserResponseWithToken(const models::User& user) const;
 
 private:
     const auth::Jwt& jwt_;

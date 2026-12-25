@@ -6,9 +6,8 @@
 
 namespace real_medium::handlers::articles_slug::get {
 
-userver::formats::json::Value Handler::HandleRequestJsonThrow(
+std::string Handler::HandleApiRequest(
     const userver::server::http::HttpRequest& request,
-    const userver::formats::json::Value& /*request_json*/,
     userver::server::request::RequestContext& context
 ) const {
     const auto& slug = request.GetPathArg("slug");
@@ -17,11 +16,9 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     auto article = data->findArticleBySlug(slug);
     if (article == nullptr) {
         request.SetResponseStatus(userver::server::http::HttpStatus::kNotFound);
-        return {};
+        return "null";
     }
-    userver::formats::json::ValueBuilder builder;
-    builder["article"] = real_medium::dto::ToArticle(*article, userId);
-    return builder.ExtractValue();
+    return ToJsonString(SingleArticleResponse{.article = real_medium::dto::ToArticle(*article, userId)});
 }
 
 }  // namespace real_medium::handlers::articles_slug::get

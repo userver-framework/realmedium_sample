@@ -4,7 +4,6 @@
 #include <string_view>
 #include <userver/utils/text.hpp>
 #include "utils/errors.hpp"
-#include "utils/make_error.hpp"
 
 namespace real_medium::validator {
 

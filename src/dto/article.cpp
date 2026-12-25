@@ -46,4 +46,17 @@ handlers::Article ToArticle(const models::FullArticleInfo& model, const std::opt
     };
 }
 
+handlers::MultipleArticlesResponse ToArticlesResponse(
+    const std::vector<std::shared_ptr<const models::FullArticleInfo>>& articles,
+    const std::optional<std::string>& user_id
+) {
+    handlers::MultipleArticlesResponse response;
+    response.articles.reserve(articles.size());
+    for (const auto& article : articles) {
+        response.articles.push_back(ToArticle(*article, user_id));
+    }
+    response.articlesCount = static_cast<std::int64_t>(response.articles.size());
+    return response;
+}
+
 }  // namespace real_medium::dto

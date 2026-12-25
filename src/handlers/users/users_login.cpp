@@ -22,16 +22,17 @@ public:
 
     using UserHandlerBase::UserHandlerBase;
 
-    userver::formats::json::Value
-    HandleRequestJsonThrow(const userver::server::http::HttpRequest& request, const userver::formats::json::Value& request_json, userver::server::request::RequestContext&)
+    std::string
+    HandleApiRequest(const userver::server::http::HttpRequest& request, userver::server::request::RequestContext&)
         const override {
-        auto&& user_login = request_json["user"].As<UserLoginDTO>();
+        const auto user_login =
+            FromJsonString(request.RequestBody(), userver::formats::parse::To<LoginUserRequest>{}).user;
 
         try {
             validator::validate(user_login);
         } catch (const utils::error::ValidationException& err) {
             request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-            return err.GetDetails();
+            return err.GetResponseBody();
         }
 
         auto salt = GetPg().Execute(
@@ -40,7 +41,7 @@ public:
         if (salt.IsEmpty()) {
             auto& response = request.GetHttpResponse();
             response.SetStatus(userver::server::http::HttpStatus::kNotFound);
-            return {};
+            return "null";
         }
         auto password_hash =
             userver::crypto::hash::Sha256(user_login.password.value() + salt.AsSingleRow<std::string>());
@@ -55,7 +56,7 @@ public:
         if (user_result.IsEmpty()) {
             auto& response = request.GetHttpResponse();
             response.SetStatus(userver::server::http::HttpStatus::kNotFound);
-            return {};
+            return "null";
         }
 
         auto user = user_result.AsSingleRow<models::User>(userver::storages::postgres::kRowTag);

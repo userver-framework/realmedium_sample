@@ -7,7 +7,6 @@
 #include "models/profile.hpp"
 #include "models/user.hpp"
 
-#include <userver/formats/json/value_builder.hpp>
 #include <userver/storages/postgres/io/chrono.hpp>
 #include <userver/storages/postgres/io/pg_types.hpp>
 
@@ -19,10 +18,9 @@ struct Comment {
     userver::storages::postgres::TimePointTz created_at;
     userver::storages::postgres::TimePointTz updated_at;
     std::string body;
-    std::string user_id;
     real_medium::handlers::Profile author;
 
-    auto Introspect() { return std::tie(id, created_at, updated_at, body, user_id, author); }
+    auto Introspect() { return std::tie(id, created_at, updated_at, body, author); }
 };
 
 struct CachedComment {
@@ -37,9 +35,6 @@ struct CachedComment {
 
     auto Introspect() { return std::tie(id, created_at, updated_at, body, user_id, slug, author, following); }
 };
-
-userver::formats::json::Value
-Serialize(const Comment& comment, userver::formats::serialize::To<userver::formats::json::Value>);
 
 }  // namespace real_medium::models
 

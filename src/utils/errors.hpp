@@ -1,19 +1,25 @@
 #pragma once
-#include <userver/formats/json/value_builder.hpp>
+
+#include <string>
+#include <string_view>
+
 #include <userver/server/handlers/exceptions.hpp>
-#include "make_error.hpp"
 
 namespace real_medium::utils::error {
 
-/*
- * userver doesn't yet support 422 HTTP error code
- */
+std::string MakeError(std::string_view field, std::string_view message);
+
+/// A field validation error that handlers return with HTTP 422.
 class ValidationException
     : public userver::server::handlers::ExceptionWithCode<userver::server::handlers::HandlerErrorCode::kClientError> {
 public:
-    ValidationException(std::string_view field, std::string_view msg) : BaseType(MakeError(field, msg)) {}
+    ValidationException(std::string_view field, std::string_view message);
 
-    explicit ValidationException(userver::formats::json::Value&& json) : BaseType(std::move(json)) {}
+    std::string GetResponseBody() const;
+
+private:
+    std::string field_;
+    std::string message_;
 };
 
 class SlugifyException

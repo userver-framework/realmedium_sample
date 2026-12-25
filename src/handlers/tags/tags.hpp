@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string_view>
+
 #include "handlers/common.hpp"
 
 namespace real_medium::handlers::tags::get {
@@ -10,8 +12,7 @@ public:
 
     using Common::Common;
 
-    userver::formats::json::Value
-    HandleRequestJsonThrow(const userver::server::http::HttpRequest&, const userver::formats::json::Value&, userver::server::request::RequestContext&)
+    std::string HandleApiRequest(const userver::server::http::HttpRequest&, userver::server::request::RequestContext&)
         const override;
 };
 

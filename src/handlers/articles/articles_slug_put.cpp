@@ -1,4 +1,3 @@
-#include <docs/api/api.hpp>
 
 #include "articles_slug_put.hpp"
 #include "auth/request_context.hpp"
@@ -9,20 +8,22 @@
 #include "utils/slugify.hpp"
 #include "validators/validators.hpp"
 
+#include <docs/api/api.hpp>
+
 namespace real_medium::handlers::articles_slug::put {
 
-userver::formats::json::Value Handler::HandleRequestJsonThrow(
+std::string Handler::HandleApiRequest(
     const userver::server::http::HttpRequest& request,
-    const userver::formats::json::Value& request_json,
     userver::server::request::RequestContext& context
 ) const {
     auto slug = request.GetPathArg("slug");
-    auto update_request = request_json["article"].As<handlers::UpdateArticleRequest>();
+    const auto update_request =
+        FromJsonString(request.RequestBody(), userver::formats::parse::To<UpdateArticleRequestBody>{}).article;
     try {
         validator::validate(update_request);
     } catch (const real_medium::utils::error::ValidationException& ex) {
         request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-        return ex.GetDetails();
+        return ex.GetResponseBody();
     }
     auto user_id = context.GetData(auth::kUserId);
 
@@ -44,7 +45,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
         );
         if (res.IsEmpty()) {
             request.SetResponseStatus(userver::server::http::HttpStatus::kNotFound);
-            return {};
+            return "null";
         }
         article_id = res.AsSingleRow<std::string>();
     } catch (const userver::storages::postgres::UniqueViolation& ex) {
@@ -62,8 +63,8 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
         user_id
     );
 
-    userver::formats::json::ValueBuilder builder;
-    builder["article"] = dto::ToArticle(res.AsSingleRow<models::TaggedArticleWithProfile>());
-    return builder.ExtractValue();
+    return ToJsonString(
+        SingleArticleResponse{.article = dto::ToArticle(res.AsSingleRow<models::TaggedArticleWithProfile>())}
+    );
 }
 }  // namespace real_medium::handlers::articles_slug::put

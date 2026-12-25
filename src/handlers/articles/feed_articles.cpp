@@ -1,7 +1,6 @@
 #include "feed_articles.hpp"
 #include <docs/api/api.hpp>
 #include <sstream>
-#include <userver/formats/serialize/common_containers.hpp>
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "dto/article.hpp"
@@ -11,9 +10,8 @@
 
 namespace real_medium::handlers::articles::feed::get {
 
-userver::formats::json::Value Handler::HandleRequestJsonThrow(
+std::string Handler::HandleApiRequest(
     const userver::server::http::HttpRequest& request,
-    const userver::formats::json::Value& /*request_json*/,
     userver::server::request::RequestContext& context
 ) const {
     handlers::FeedArticleFilterDTO filter;
@@ -29,11 +27,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     auto user_id = context.GetData(auth::kUserId);
     auto data = GetArticlesCache().Get();
     auto articles = data->getFeed(filter, user_id.value());
-    userver::formats::json::ValueBuilder builder;
-    builder["articles"] = userver::formats::common::Type::kArray;
-    for (auto& article : articles) builder["articles"].PushBack(dto::ToArticle(*article, user_id));
-    builder["articlesCount"] = articles.size();
-    return builder.ExtractValue();
+    return ToJsonString(dto::ToArticlesResponse(articles, user_id));
 }
 
 }  // namespace real_medium::handlers::articles::feed::get

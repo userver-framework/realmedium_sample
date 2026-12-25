@@ -7,9 +7,8 @@
 
 namespace real_medium::handlers::articles_slug::del {
 
-userver::formats::json::Value Handler::HandleRequestJsonThrow(
+std::string Handler::HandleApiRequest(
     const userver::server::http::HttpRequest& request,
-    const userver::formats::json::Value&,
     userver::server::request::RequestContext& context
 ) const {
     const auto& slug = request.GetPathArg("slug");
@@ -19,7 +18,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     );
     if (res.IsEmpty()) {
         request.SetResponseStatus(userver::server::http::HttpStatus::kNotFound);
-        return {};
+        return "null";
     }
     res = GetPg().Execute(
         userver::storages::postgres::ClusterHostType::kMaster, real_medium::sql::kDeleteArticleBySlug, slug, user_id
@@ -27,10 +26,10 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
 
     if (res.IsEmpty()) {
         request.SetResponseStatus(userver::server::http::HttpStatus::kForbidden);
-        return {};
+        return "null";
     }
 
-    return {};
+    return "null";
 }
 
 }  // namespace real_medium::handlers::articles_slug::del

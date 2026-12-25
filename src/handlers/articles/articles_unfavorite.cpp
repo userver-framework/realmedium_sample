@@ -7,9 +7,8 @@
 
 namespace real_medium::handlers::articles_favorite::del {
 
-userver::formats::json::Value Handler::HandleRequestJsonThrow(
+std::string Handler::HandleApiRequest(
     const userver::server::http::HttpRequest& request,
-    const userver::formats::json::Value&,
     userver::server::request::RequestContext& context
 ) const {
     auto& user_id = context.GetData(auth::kUserId);
@@ -39,12 +38,12 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
 
     if (get_article_res.IsEmpty()) {
         request.SetResponseStatus(userver::server::http::HttpStatus::kNotFound);
-        return {};
+        return "null";
     }
 
-    userver::formats::json::ValueBuilder builder;
-    builder["article"] = dto::ToArticle(get_article_res.AsSingleRow<models::TaggedArticleWithProfile>());
-    return builder.ExtractValue();
+    return ToJsonString(SingleArticleResponse{
+        .article = dto::ToArticle(get_article_res.AsSingleRow<models::TaggedArticleWithProfile>())
+    });
 }
 
 }  // namespace real_medium::handlers::articles_favorite::del

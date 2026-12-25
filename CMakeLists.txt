@@ -30,14 +30,16 @@ add_library(${PROJECT_NAME}_objs OBJECT ${SOURCES})
 include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(${PROJECT_NAME}_objs PUBLIC userver::postgresql)
 
-file(GLOB_RECURSE SCHEMAS ${CMAKE_CURRENT_SOURCE_DIR}/docs/*.yaml)
 userver_target_generate_chaotic(${PROJECT_NAME}-chgen
-    LAYOUT "/components/schemas/([^/]*)/=real_medium::handlers::{0}"
+    LAYOUT
+        "/components/schemas/([^/]*)/=real_medium::handlers::{0}"
+        "/components/requestBodies/([^/]*)/content/application/json/schema/=real_medium::handlers::{0}"
+        "/components/responses/([^/]*)/content/application/json/schema/=real_medium::handlers::{0}"
     GENERATE_SERIALIZERS
     OUTPUT_DIR
         ${CMAKE_CURRENT_BINARY_DIR}/src
     SCHEMAS
-        ${SCHEMAS}
+        ${CMAKE_CURRENT_SOURCE_DIR}/docs/api/api.yaml
     RELATIVE_TO
         ${CMAKE_CURRENT_SOURCE_DIR}
 )

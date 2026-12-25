@@ -4,144 +4,198 @@ info:
   description: a backend application built with userver framework
   version: 1.0.0
 servers:
-  - url: localhost:8080
+  - url: http://localhost:8080
     description: local
-    
+
+tags:
+  - name: Articles
+  - name: Comments
+  - name: Favorites
+  - name: Profile
+  - name: Tags
+  - name: User and Authentication
+
 paths:
   /api/profiles/{username}:
+    parameters:
+      - $ref: '#/components/parameters/Username'
     get:
+      operationId: GetProfileByUsername
+      tags:
+        - Profile
+      security:
+        - Token: []
+        - {}
       description: Get a profile of a user
-      parameters:
-        - name: username
-          in: path
-          description: Username of the profile to get
-          required: true
-          schema:
-            type: string
       responses:
         '200':
-          description: Profile has been successfully received
-          $ref: '#/components/schemas/Profile'
+          $ref: '#/components/responses/ProfileResponse'
         '404':
           description: There is no user with this nickname
 
   /api/profiles/{username}/follow:
+    parameters:
+      - $ref: '#/components/parameters/Username'
     post:
+      operationId: FollowUserByUsername
+      tags:
+        - Profile
+      security:
+        - Token: []
       description: Follow the user by username
-      parameters:
-        - name: username
-          in: path
-          required: true
-          schema:
-            type: string
       responses:
         '200':
-          description: Successfully subscribed
-          $ref: '#/components/schemas/Profile'
+          $ref: '#/components/responses/ProfileResponse'
         '404':
           description: There is no user with this nickname
         '400':
           description: Username is author of the request or already followed
     delete:
+      operationId: UnfollowUserByUsername
+      tags:
+        - Profile
+      security:
+        - Token: []
       summary: Unfollow the user by username
-      parameters:
-        - name: username
-          in: path
-          required: true
-          schema:
-            type: string
       responses:
         '200':
-          description: Successfully unfollowed
-          $ref: '#/components/schemas/Profile'
+          $ref: '#/components/responses/ProfileResponse'
         '404':
           description: There is no user with this nickname
         '400':
           description: Username is author of the request or already unfollowed
 
-
   /api/user:
     get:
+      operationId: GetCurrentUser
+      tags:
+        - User and Authentication
+      security:
+        - Token: []
       description: Get an user's profile
       responses:
         '200':
-          description: Successfully received a profile
+          $ref: '#/components/responses/UserResponse'
         '404':
           description: Invalid user_id
     put:
+      operationId: UpdateCurrentUser
+      tags:
+        - User and Authentication
+      security:
+        - Token: []
       description: Update an user's profile
       requestBody:
-        $ref: '#/components/schemas/UserUpdateDTO'
+        $ref: '#/components/requestBodies/UpdateUserRequest'
       responses:
         '200':
-          description: Successfully updated an user's profile
+          $ref: '#/components/responses/UserResponse'
         '422':
-          description: Invalid input data
+          $ref: '#/components/responses/ErrorResponse'
 
   /api/users:
     post:
+      operationId: CreateUser
+      tags:
+        - User and Authentication
       description: Register a new user
       requestBody:
-        $ref: '#/components/schemas/UserRegistrationDTO'
+        $ref: '#/components/requestBodies/NewUserRequest'
       responses:
         '200':
-          description: Successfully registered
+          $ref: '#/components/responses/UserResponse'
         '422':
-          description: Invalid input data
+          $ref: '#/components/responses/ErrorResponse'
 
   /api/users/login:
     post:
+      operationId: Login
+      tags:
+        - User and Authentication
       description: Login user
       requestBody:
-        $ref: '#/components/schemas/UserLoginDTO'
+        $ref: '#/components/requestBodies/LoginUserRequest'
       responses:
         '200':
-          description: Successfully logged in
+          $ref: '#/components/responses/UserResponse'
         '422':
-          description: Invalid input data
+          $ref: '#/components/responses/ErrorResponse'
         '404':
           description: User has not found
 
   /api/articles:
     get:
+      operationId: GetArticles
+      tags:
+        - Articles
+      security:
+        - Token: []
+        - {}
       description: Get recent articles globally
-      requestBody:
-        $ref: '#/components/schemas/ArticleFilterDTO'
+      parameters:
+        - $ref: '#/components/parameters/Tag'
+        - $ref: '#/components/parameters/Author'
+        - $ref: '#/components/parameters/Favorited'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
       responses:
         '200':
-          description: Successfully received a list of articles
+          $ref: '#/components/responses/MultipleArticlesResponse'
         '422':
-          description: Invalid filters entered
+          $ref: '#/components/responses/ErrorResponse'
     post:
+      operationId: CreateArticle
+      tags:
+        - Articles
+      security:
+        - Token: []
       description: Create an article
       requestBody:
-        $ref: '#/components/schemas/CreateArticleRequest'
+        $ref: '#/components/requestBodies/NewArticleRequest'
       responses:
         '200':
-          description: Successfully created an article
+          $ref: '#/components/responses/SingleArticleResponse'
         '422':
-          description: Invalid input data
+          $ref: '#/components/responses/ErrorResponse'
 
   /api/articles/{slug}:
+    parameters:
+      - $ref: '#/components/parameters/Slug'
     get:
+      operationId: GetArticle
+      tags:
+        - Articles
+      security:
+        - Token: []
+        - {}
       description: Get an article
       responses:
         '200':
-          description: Successfully received an article
+          $ref: '#/components/responses/SingleArticleResponse'
         '422':
-          description: Invalid input data
+          $ref: '#/components/responses/ErrorResponse'
     put:
+      operationId: UpdateArticle
+      tags:
+        - Articles
+      security:
+        - Token: []
       description: Update an article
       requestBody:
-        $ref: '#/components/schemas/UpdateArticleRequest'
+        $ref: '#/components/requestBodies/UpdateArticleRequestBody'
       responses:
         '200':
-          description: Successfully updated an article
+          $ref: '#/components/responses/SingleArticleResponse'
         '422':
-          description: Invalid input data
+          $ref: '#/components/responses/ErrorResponse'
         '404':
           description: Article has not found
     delete:
+      operationId: DeleteArticle
+      tags:
+        - Articles
+      security:
+        - Token: []
       description: Delete an article
       responses:
         '200':
@@ -152,75 +206,113 @@ paths:
           description: Article has not found
 
   /api/articles/{slug}/favorite:
+    parameters:
+      - $ref: '#/components/parameters/Slug'
     post:
+      operationId: CreateArticleFavorite
+      tags:
+        - Favorites
+      security:
+        - Token: []
       description: Favorite an article
       responses:
         '200':
-          description: Successfully favorited an article
+          $ref: '#/components/responses/SingleArticleResponse'
         '404':
           description: Article has not found
     delete:
+      operationId: DeleteArticleFavorite
+      tags:
+        - Favorites
+      security:
+        - Token: []
       description: Remove an article from favorites
       responses:
         '200':
-          description: Successfully unfavorited an article
+          $ref: '#/components/responses/SingleArticleResponse'
         '404':
           description: Article has not found
 
   /api/articles/feed:
     get:
+      operationId: GetArticlesFeed
+      tags:
+        - Articles
+      security:
+        - Token: []
       description: Get recent articles from users you follow
-      requestBody:
-        $ref: '#/components/schemas/FeedArticleFilterDTO'
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
       responses:
         '200':
-          description: Successfully received recent articles
+          $ref: '#/components/responses/MultipleArticlesResponse'
         '422':
-          description: Invalid input data
+          $ref: '#/components/responses/ErrorResponse'
 
   /api/articles/{slug}/comments:
+    parameters:
+      - $ref: '#/components/parameters/Slug'
     post:
+      operationId: CreateArticleComment
+      tags:
+        - Comments
+      security:
+        - Token: []
       description: Create a comment for an article
-      parameters:
-        - name: slug
-          in: path
-          required: true
-          schema:
-            type: string
       requestBody:
-        $ref: '#/components/schemas/AddComment'
+        $ref: '#/components/requestBodies/NewCommentRequest'
       responses:
         '200':
-          description: Comment successfully added
+          $ref: '#/components/responses/SingleCommentResponse'
         '422':
-          description: Invalid input data
+          $ref: '#/components/responses/ErrorResponse'
         '404':
           description: Invalid article_id
         '501':
           description: Unknown error. Comment was not added
     get:
+      operationId: GetArticleComments
+      tags:
+        - Comments
+      security:
+        - Token: []
+        - {}
       description: Get comments for an article
       responses:
         '200':
-          description: Successfully received a list of comments
+          $ref: '#/components/responses/MultipleCommentsResponse'
         '404':
           description: Invalid slug
 
   /api/articles/{slug}/comments/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Slug'
+      - $ref: '#/components/parameters/CommentId'
     delete:
+      operationId: DeleteArticleComment
+      tags:
+        - Comments
+      security:
+        - Token: []
       description: Delete a comment for an article
-      '200':
-        description: Successfully deleted a comment
-      '404':
-        description: Invalid comment_id
-      '403':
-        description: This user does not own this comment
+      responses:
+        '200':
+          description: Successfully deleted a comment
+        '404':
+          description: Invalid comment_id
+        '403':
+          description: This user does not own this comment
 
   /api/tags:
     get:
+      operationId: GetTags
+      tags:
+        - Tags
       description: Get tags
-      '200':
-        description: Successfully received a list of tags
+      responses:
+        '200':
+          $ref: '#/components/responses/TagsResponse'
 
 components:
   schemas:
@@ -392,3 +484,296 @@ components:
         - following
         - bio
         - image
+
+    User:
+      type: object
+      required:
+        - email
+        - username
+        - bio
+        - image
+        - token
+      properties:
+        email:
+          type: string
+        username:
+          type: string
+        bio:
+          description: Biography as a string or null.
+          x-usrv-cpp-type: userver::formats::json::RawString
+        image:
+          description: Image URL as a string or null.
+          x-usrv-cpp-type: userver::formats::json::RawString
+        token:
+          type: string
+
+    Comment:
+      type: object
+      required:
+        - id
+        - createdAt
+        - updatedAt
+        - body
+        - author
+      properties:
+        id:
+          type: integer
+          format: int32
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        body:
+          type: string
+        author:
+          $ref: '#/components/schemas/Profile'
+
+  requestBodies:
+    LoginUserRequest:
+      required: true
+      description: Credentials for login
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - user
+            properties:
+              user:
+                $ref: '#/components/schemas/UserLoginDTO'
+
+    NewUserRequest:
+      required: true
+      description: User registration details
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - user
+            properties:
+              user:
+                $ref: '#/components/schemas/UserRegistrationDTO'
+
+    UpdateUserRequest:
+      required: true
+      description: User details to update
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - user
+            properties:
+              user:
+                $ref: '#/components/schemas/UserUpdateDTO'
+
+    NewArticleRequest:
+      required: true
+      description: Article to create
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - article
+            properties:
+              article:
+                $ref: '#/components/schemas/CreateArticleRequest'
+
+    UpdateArticleRequestBody:
+      required: true
+      description: Article details to update
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - article
+            properties:
+              article:
+                $ref: '#/components/schemas/UpdateArticleRequest'
+
+    NewCommentRequest:
+      required: true
+      description: Comment to create
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - comment
+            properties:
+              comment:
+                $ref: '#/components/schemas/AddComment'
+
+  responses:
+    UserResponse:
+      description: User
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - user
+            properties:
+              user:
+                $ref: '#/components/schemas/User'
+
+    ProfileResponse:
+      description: Profile
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - profile
+            properties:
+              profile:
+                $ref: '#/components/schemas/Profile'
+
+    SingleArticleResponse:
+      description: Single article
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - article
+            properties:
+              article:
+                $ref: '#/components/schemas/Article'
+
+    SingleCommentResponse:
+      description: Single comment
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - comment
+            properties:
+              comment:
+                $ref: '#/components/schemas/Comment'
+
+    MultipleArticlesResponse:
+      description: Article list
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - articles
+              - articlesCount
+            properties:
+              articles:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Article'
+              articlesCount:
+                type: integer
+                format: int64
+
+    MultipleCommentsResponse:
+      description: Comment list
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - comments
+            properties:
+              comments:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+
+    TagsResponse:
+      description: Tags
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - tags
+            properties:
+              tags:
+                type: array
+                items:
+                  type: string
+
+    ErrorResponse:
+      description: Field validation errors
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - errors
+            properties:
+              errors:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: string
+
+  parameters:
+    Username:
+      name: username
+      in: path
+      required: true
+      schema:
+        type: string
+    Slug:
+      name: slug
+      in: path
+      required: true
+      schema:
+        type: string
+    CommentId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int32
+    Tag:
+      name: tag
+      in: query
+      description: Filter by tag
+      schema:
+        $ref: '#/components/schemas/ArticleFilterDTO/properties/tag'
+    Author:
+      name: author
+      in: query
+      description: Filter by the author's username
+      schema:
+        $ref: '#/components/schemas/ArticleFilterDTO/properties/author'
+    Favorited:
+      name: favorited
+      in: query
+      description: Filter by the username of a user who favorited the article
+      schema:
+        $ref: '#/components/schemas/ArticleFilterDTO/properties/favorited'
+    Limit:
+      name: limit
+      in: query
+      description: Maximum number of articles to return
+      schema:
+        $ref: '#/components/schemas/ArticleFilterDTO/properties/limit'
+    Offset:
+      name: offset
+      in: query
+      description: Number of articles to skip
+      schema:
+        $ref: '#/components/schemas/ArticleFilterDTO/properties/offset'
+
+  securitySchemes:
+    Token:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Supply the token as `Token <jwt>`.

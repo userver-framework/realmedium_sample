@@ -4,7 +4,6 @@
 #include <string>
 #include <tuple>
 
-#include <userver/formats/json/value_builder.hpp>
 #include <userver/storages/postgres/io/io_fwd.hpp>
 #include <userver/storages/postgres/io/pg_types.hpp>
 
@@ -22,9 +21,6 @@ struct User final {
 
     auto Introspect() { return std::tie(id, username, email, bio, image, password_hash, salt); }
 };
-
-userver::formats::json::Value
-Serialize(const User& user, userver::formats::serialize::To<userver::formats::json::Value>);
 
 }  // namespace real_medium::models
 

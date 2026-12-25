@@ -1,31 +1,30 @@
+#include "comment_post.hpp"
+
 #include <docs/api/api.hpp>
 
-#include <dto/comment.hpp>
-#include "comment_post.hpp"
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
+#include "dto/comment.hpp"
 #include "models/comment.hpp"
 
 #include "utils/errors.hpp"
-#include "utils/make_error.hpp"
 #include "validators/validators.hpp"
 
 namespace real_medium::handlers::comments::post {
 
-userver::formats::json::Value Handler::HandleRequestJsonThrow(
+std::string Handler::HandleApiRequest(
     const userver::server::http::HttpRequest& request,
-    const userver::formats::json::Value& request_json,
     userver::server::request::RequestContext& context
 ) const {
     auto user_id = context.GetData(auth::kUserId);
     const auto comment_json =
-        userver::formats::json::FromString(request.RequestBody())["comment"].As<handlers::AddComment>();
+        FromJsonString(request.RequestBody(), userver::formats::parse::To<NewCommentRequest>{}).comment;
 
     try {
         validator::validate(comment_json);
     } catch (const utils::error::ValidationException& err) {
         request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-        return err.GetDetails();
+        return err.GetResponseBody();
     }
 
     const auto& comment_body = comment_json.body;
@@ -53,13 +52,10 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
         return utils::error::MakeError("none", "Unknown error. The comment was not added to the database.");
     }
 
-    auto comment_res_data =
-        res_ins_new_comment.AsSingleRow<real_medium::dto::Comment>(userver::storages::postgres::kRowTag);
-
-    userver::formats::json::ValueBuilder builder;
-    builder["comment"] = comment_res_data;
-
-    return builder.ExtractValue();
+    return ToJsonString(SingleCommentResponse{
+        .comment =
+            dto::ToComment(res_ins_new_comment.AsSingleRow<models::Comment>(userver::storages::postgres::kRowTag)),
+    });
 }
 
 }  // namespace real_medium::handlers::comments::post

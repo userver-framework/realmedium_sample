@@ -12,12 +12,12 @@
 
 namespace real_medium::handlers::articles::post {
 
-userver::formats::json::Value Handler::HandleRequestJsonThrow(
+std::string Handler::HandleApiRequest(
     const userver::server::http::HttpRequest& request,
-    const userver::formats::json::Value& request_json,
     userver::server::request::RequestContext& context
 ) const {
-    auto create_article_request = request_json["article"].As<handlers::CreateArticleRequest>();
+    const auto create_article_request =
+        FromJsonString(request.RequestBody(), userver::formats::parse::To<NewArticleRequest>{}).article;
     try {
         validator::validate(create_article_request);
     } catch (const real_medium::utils::error::ValidationException& ex) {
@@ -25,7 +25,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
         // exception by ourselves. In general the exceptions are processed by the
         // framework
         request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-        return ex.GetDetails();
+        return ex.GetResponseBody();
     }
 
     const auto user_id = context.GetData(auth::kUserId);
@@ -62,8 +62,8 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
         user_id
     );
 
-    userver::formats::json::ValueBuilder builder;
-    builder["article"] = dto::ToArticle(res.AsSingleRow<models::TaggedArticleWithProfile>());
-    return builder.ExtractValue();
+    return ToJsonString(
+        SingleArticleResponse{.article = dto::ToArticle(res.AsSingleRow<models::TaggedArticleWithProfile>())}
+    );
 }
 }  // namespace real_medium::handlers::articles::post

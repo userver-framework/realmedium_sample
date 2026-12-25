@@ -6,28 +6,20 @@
 #include <userver/crypto/hash.hpp>
 
 #include "db/sql.hpp"
+#include "handlers/parse_request.hpp"
 #include "models/user.hpp"
-#include "utils/errors.hpp"
 #include "utils/make_error.hpp"
 #include "utils/random.hpp"
-#include "validators/validators.hpp"
 
 namespace real_medium::handlers::users::post {
 
 userver::formats::json::Value RegisterUser::
     HandleRequestJsonThrow(const userver::server::http::HttpRequest& request, const userver::formats::json::Value& request_json, userver::server::request::RequestContext&)
         const {
-    handlers::UserRegistrationDTO user_register = request_json["user"].As<handlers::UserRegistrationDTO>();
-
-    try {
-        validator::validate(user_register);
-    } catch (const utils::error::ValidationException& err) {
-        request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-        return err.GetDetails();
-    }
+    const auto user_register = ParseRequest<UserRegistrationDTO>(request_json["user"]);
 
     auto salt = utils::random::GenerateSalt();
-    auto hash_password = userver::crypto::hash::Sha256(user_register.password.value() + salt);
+    auto hash_password = userver::crypto::hash::Sha256(user_register.password + salt);
     models::User result_user;
     try {
         auto query_result = GetPg().Execute(

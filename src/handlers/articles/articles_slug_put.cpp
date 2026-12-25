@@ -4,10 +4,10 @@
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "dto/article.hpp"
+#include "handlers/parse_request.hpp"
 #include "models/article.hpp"
-#include "utils/errors.hpp"
+#include "utils/make_error.hpp"
 #include "utils/slugify.hpp"
-#include "validators/validators.hpp"
 
 namespace real_medium::handlers::articles_slug::put {
 
@@ -17,13 +17,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     userver::server::request::RequestContext& context
 ) const {
     auto slug = request.GetPathArg("slug");
-    auto update_request = request_json["article"].As<handlers::UpdateArticleRequest>();
-    try {
-        validator::validate(update_request);
-    } catch (const real_medium::utils::error::ValidationException& ex) {
-        request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-        return ex.GetDetails();
-    }
+    const auto update_request = ParseRequest<UpdateArticleRequest>(request_json["article"]);
     auto user_id = context.GetData(auth::kUserId);
 
     std::string article_id;

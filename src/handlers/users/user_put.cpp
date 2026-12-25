@@ -3,28 +3,20 @@
 #include <userver/crypto/hash.hpp>
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
+#include "handlers/parse_request.hpp"
 #include "models/user.hpp"
-#include "utils/errors.hpp"
 #include "utils/random.hpp"
-#include "validators/validators.hpp"
 
 namespace real_medium::handlers::users::put {
 
 userver::formats::json::Value Handler::HandleRequestJsonThrow(
-    const userver::server::http::HttpRequest& request,
+    const userver::server::http::HttpRequest&,
     const userver::formats::json::Value& request_json,
     userver::server::request::RequestContext& context
 ) const {
     auto user_id = context.GetData(auth::kUserId);
 
-    handlers::UserUpdateDTO user_change_data = request_json["user"].As<handlers::UserUpdateDTO>();
-
-    try {
-        validator::validate(user_change_data);
-    } catch (const utils::error::ValidationException& err) {
-        request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-        return err.GetDetails();
-    }
+    const auto user_change_data = ParseRequest<UserUpdateDTO>(request_json["user"]);
 
     std::optional<std::string> password_hash = std::nullopt;
     std::optional<std::string> salt = std::nullopt;

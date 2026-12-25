@@ -5,10 +5,10 @@
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "dto/article.hpp"
+#include "handlers/parse_request.hpp"
 #include "models/article.hpp"
-#include "utils/errors.hpp"
+#include "utils/make_error.hpp"
 #include "utils/slugify.hpp"
-#include "validators/validators.hpp"
 
 namespace real_medium::handlers::articles::post {
 
@@ -17,22 +17,13 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     const userver::formats::json::Value& request_json,
     userver::server::request::RequestContext& context
 ) const {
-    auto create_article_request = request_json["article"].As<handlers::CreateArticleRequest>();
-    try {
-        validator::validate(create_article_request);
-    } catch (const real_medium::utils::error::ValidationException& ex) {
-        // userver doesn't yet support 422 HTTP error code, so we handle the
-        // exception by ourselves. In general the exceptions are processed by the
-        // framework
-        request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-        return ex.GetDetails();
-    }
+    const auto create_article_request = ParseRequest<CreateArticleRequest>(request_json["article"]);
 
     const auto user_id = context.GetData(auth::kUserId);
 
     std::string article_id;
     try {
-        const auto slug = real_medium::utils::slug::Slugify(create_article_request.title.value());
+        const auto slug = real_medium::utils::slug::Slugify(create_article_request.title);
 
         const auto res = GetPg().Execute(
             userver::storages::postgres::ClusterHostType::kMaster,

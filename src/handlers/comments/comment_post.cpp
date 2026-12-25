@@ -4,11 +4,10 @@
 #include "comment_post.hpp"
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
+#include "handlers/parse_request.hpp"
 #include "models/comment.hpp"
 
-#include "utils/errors.hpp"
 #include "utils/make_error.hpp"
-#include "validators/validators.hpp"
 
 namespace real_medium::handlers::comments::post {
 
@@ -18,15 +17,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     userver::server::request::RequestContext& context
 ) const {
     auto user_id = context.GetData(auth::kUserId);
-    const auto comment_json =
-        userver::formats::json::FromString(request.RequestBody())["comment"].As<handlers::AddComment>();
-
-    try {
-        validator::validate(comment_json);
-    } catch (const utils::error::ValidationException& err) {
-        request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-        return err.GetDetails();
-    }
+    const auto comment_json = ParseRequest<AddComment>(request_json["comment"]);
 
     const auto& comment_body = comment_json.body;
     const auto& slug = request.GetPathArg("slug");

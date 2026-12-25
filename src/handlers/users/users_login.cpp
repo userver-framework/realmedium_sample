@@ -7,10 +7,9 @@
 #include <userver/storages/postgres/component.hpp>
 
 #include "db/sql.hpp"
+#include "handlers/parse_request.hpp"
 #include "handlers/users/user_handler_base.hpp"
 #include "models/user.hpp"
-#include "utils/errors.hpp"
-#include "validators/validators.hpp"
 
 namespace real_medium::handlers::users_login::post {
 
@@ -25,14 +24,7 @@ public:
     userver::formats::json::Value
     HandleRequestJsonThrow(const userver::server::http::HttpRequest& request, const userver::formats::json::Value& request_json, userver::server::request::RequestContext&)
         const override {
-        auto&& user_login = request_json["user"].As<UserLoginDTO>();
-
-        try {
-            validator::validate(user_login);
-        } catch (const utils::error::ValidationException& err) {
-            request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-            return err.GetDetails();
-        }
+        const auto user_login = ParseRequest<UserLoginDTO>(request_json["user"]);
 
         auto salt = GetPg().Execute(
             userver::storages::postgres::ClusterHostType::kMaster, sql::kGetSaltByEmail, user_login.email
@@ -43,7 +35,7 @@ public:
             return {};
         }
         auto password_hash =
-            userver::crypto::hash::Sha256(user_login.password.value() + salt.AsSingleRow<std::string>());
+            userver::crypto::hash::Sha256(user_login.password + salt.AsSingleRow<std::string>());
 
         auto user_result = GetPg().Execute(
             userver::storages::postgres::ClusterHostType::kMaster,

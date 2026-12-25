@@ -1,4 +1,5 @@
 #include "articles_slug_delete.hpp"
+#include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "dto/article.hpp"
 #include "models/article.hpp"
@@ -12,7 +13,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     userver::server::request::RequestContext& context
 ) const {
     const auto& slug = request.GetPathArg("slug");
-    const auto user_id = context.GetData<std::optional<std::string>>("id");
+    const auto user_id = context.GetData(auth::kUserId);
     auto res = GetPg().Execute(
         userver::storages::postgres::ClusterHostType::kMaster, real_medium::sql::kGetArticleIdBySlug, slug
     );

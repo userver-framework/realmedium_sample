@@ -1,5 +1,6 @@
 #include <docs/api/api.hpp>
 
+#include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "models/profile.hpp"
 #include "profiles_follow.hpp"
@@ -22,7 +23,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     const userver::formats::json::Value&,
     userver::server::request::RequestContext& context
 ) const {
-    auto user_id = context.GetData<std::optional<std::string>>("id");
+    auto user_id = context.GetData(auth::kUserId);
     const auto& username = request.GetPathArg("username");
     if (username.empty()) {
         auto& response = request.GetHttpResponse();

@@ -4,7 +4,7 @@ CMAKE_RELEASE_FLAGS ?=
 CMAKE_OS_FLAGS ?= -DUSERVER_FEATURE_CRYPTOPP_BLAKE2=0 -DUSERVER_FEATURE_REDIS_HI_MALLOC=1
 NPROCS ?= $(shell nproc)
 CLANG_FORMAT ?= clang-format
-DOCKER_COMPOSE ?= docker-compose
+DOCKER_COMPOSE ?= docker compose
 
 ifeq ($(KERNEL),Darwin)
 CMAKE_COMMON_FLAGS += -DUSERVER_NO_WERROR=1 -DUSERVER_CHECK_PACKAGE_VERSIONS=0 \
@@ -77,6 +77,10 @@ dist-clean:
 install-debug install-release: install-%: build-%
 	cmake --install build_$* -v --component realmedium_sample
 
+.PHONY: install-prefixed-debug install-prefixed-release
+install-prefixed-debug install-prefixed-release: install-prefixed-%: build-%
+	cmake --install build_$* -v --component realmedium_sample --prefix /home/user/.local
+
 .PHONY: install
 install: install-release
 
@@ -90,10 +94,12 @@ format:
 export DB_CONNECTION := postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@service-postgres:5432/${POSTGRES_DB}
 
 # Internal hidden targets that are used only in docker environment
---in-docker-start-debug --in-docker-start-release: --in-docker-start-%: install-%
+--in-docker-start-debug --in-docker-start-release: --in-docker-start-%: install-prefixed-%
+	mkdir -p ./postgresql/data
+	touch ./postgresql/data/initial_data.sql
 	psql ${DB_CONNECTION} -f ./postgresql/data/initial_data.sql
 	/home/user/.local/bin/realmedium_sample \
-		--config /home/user/.local/etc/realmedium_sample/static_config.yaml \
+		--config /home/user/.local/etc/realmedium_sample/config.yaml \
 		--config_vars /home/user/.local/etc/realmedium_sample/config_vars.docker.yaml
 
 # Build and run service in docker environment

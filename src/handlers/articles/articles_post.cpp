@@ -2,6 +2,7 @@
 #include <docs/api/api.hpp>
 #include <userver/logging/log.hpp>
 
+#include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "dto/article.hpp"
 #include "models/article.hpp"
@@ -27,7 +28,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
         return ex.GetDetails();
     }
 
-    const auto user_id = context.GetData<std::optional<std::string>>("id");
+    const auto user_id = context.GetData(auth::kUserId);
 
     std::string article_id;
     try {

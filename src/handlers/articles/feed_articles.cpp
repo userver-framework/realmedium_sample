@@ -2,6 +2,7 @@
 #include <docs/api/api.hpp>
 #include <sstream>
 #include <userver/formats/serialize/common_containers.hpp>
+#include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "dto/article.hpp"
 #include "dto/filter.hpp"
@@ -25,7 +26,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
         return utils::error::MakeError("filters", "invalid filters entered");
     }
 
-    auto user_id = context.GetData<std::optional<std::string>>("id");
+    auto user_id = context.GetData(auth::kUserId);
     auto data = GetArticlesCache().Get();
     auto articles = data->getFeed(filter, user_id.value());
     userver::formats::json::ValueBuilder builder;

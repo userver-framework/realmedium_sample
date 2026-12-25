@@ -1,6 +1,7 @@
 #include "user_put.hpp"
 #include <docs/api/api.hpp>
 #include <userver/crypto/hash.hpp>
+#include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "models/user.hpp"
 #include "utils/errors.hpp"
@@ -14,7 +15,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     const userver::formats::json::Value& request_json,
     userver::server::request::RequestContext& context
 ) const {
-    auto user_id = context.GetData<std::optional<std::string>>("id");
+    auto user_id = context.GetData(auth::kUserId);
 
     handlers::UserUpdateDTO user_change_data = request_json["user"].As<handlers::UserUpdateDTO>();
 
@@ -46,10 +47,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
 
     auto user_result_data = result.AsSingleRow<real_medium::models::User>(userver::storages::postgres::kRowTag);
 
-    userver::formats::json::ValueBuilder builder;
-    builder["user"] = user_result_data;
-
-    return builder.ExtractValue();
+    return MakeUserResponseWithToken(user_result_data);
 }
 
 }  // namespace real_medium::handlers::users::put

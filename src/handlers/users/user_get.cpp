@@ -1,4 +1,5 @@
 #include "user_get.hpp"
+#include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "models/user.hpp"
 #include "utils/make_error.hpp"
@@ -10,7 +11,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     const userver::formats::json::Value& /*request_json*/,
     userver::server::request::RequestContext& context
 ) const {
-    auto user_id = context.GetData<std::optional<std::string>>("id");
+    auto user_id = context.GetData(auth::kUserId);
 
     const auto result =
         GetPg().Execute(userver::storages::postgres::ClusterHostType::kMaster, sql::kFindUserById, user_id);
@@ -23,10 +24,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
 
     auto user = result.AsSingleRow<real_medium::models::User>(userver::storages::postgres::kRowTag);
 
-    userver::formats::json::ValueBuilder builder;
-    builder["user"] = user;
-
-    return builder.ExtractValue();
+    return MakeUserResponseWithToken(user);
 }
 
 }  // namespace real_medium::handlers::users::get

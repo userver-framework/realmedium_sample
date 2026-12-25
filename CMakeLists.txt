@@ -13,18 +13,13 @@ if(NOT userver_FOUND)  # Fallback to subdirectory usage
 
     if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/userver)
         message(STATUS "Using userver framework from third_party/userver")
-        add_subdirectory(third_party/userver)
+        add_subdirectory(third_party/userver EXCLUDE_FROM_ALL)
     else()
         message(FATAL_ERROR "Either install the userver or provide a path to it")
     endif()
 endif()
 
 userver_setup_environment()
-
-
-set(CPP_JWT_BUILD_TESTS OFF)
-set(CPP_JWT_BUILD_EXAMPLES OFF)
-add_subdirectory(third_party/cpp-jwt)
 
 # Common sources
 file(GLOB_RECURSE SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/*.[hc]pp)
@@ -56,8 +51,6 @@ userver_add_sql_library(
 )
 target_link_libraries(${PROJECT_NAME}_objs PUBLIC ${PROJECT_NAME}_sql)
 
-target_link_libraries(${PROJECT_NAME}_objs PUBLIC cpp-jwt)
-
 find_package(ICU COMPONENTS uc i18n REQUIRED)
 target_link_libraries(${PROJECT_NAME}_objs PUBLIC ICU::uc ICU::i18n)
 
@@ -73,6 +66,7 @@ add_google_tests(${PROJECT_NAME}_unittest)
 # Functional Tests
 userver_testsuite_add_simple(
   REQUIREMENTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/requirements.txt
+  SQL_LIBRARY ${PROJECT_NAME}_sql
 )
 
 # Install

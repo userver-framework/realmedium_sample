@@ -1,5 +1,6 @@
 #include "articles_unfavorite.hpp"
 
+#include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "dto/article.hpp"
 #include "models/article.hpp"
@@ -11,7 +12,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     const userver::formats::json::Value&,
     userver::server::request::RequestContext& context
 ) const {
-    auto& user_id = context.GetData<std::optional<std::string>>("id");
+    auto& user_id = context.GetData(auth::kUserId);
     auto& slug = request.GetPathArg("slug");
 
     auto transaction = GetPg().Begin(

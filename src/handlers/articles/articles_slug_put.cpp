@@ -1,6 +1,7 @@
 #include <docs/api/api.hpp>
 
 #include "articles_slug_put.hpp"
+#include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "dto/article.hpp"
 #include "models/article.hpp"
@@ -23,7 +24,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
         request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
         return ex.GetDetails();
     }
-    auto user_id = context.GetData<std::optional<std::string>>("id");
+    auto user_id = context.GetData(auth::kUserId);
 
     std::string article_id;
     try {

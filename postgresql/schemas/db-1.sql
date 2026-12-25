@@ -161,7 +161,7 @@ END;
 $$
 LANGUAGE plpgsql;
 
-CREATE OR REPLACE FUNCTION real_medium.create_article(_title varchar(255), _slug varchar(255), _body text, _description text, _user_id text, _tags varchar(255)[])
+CREATE OR REPLACE FUNCTION real_medium.create_article_v1(_title varchar(255), _slug varchar(255), _body text, _description text, _user_id text, _tags varchar(255)[])
         RETURNS text
         AS $$
 DECLARE
@@ -192,6 +192,8 @@ END;
 $$
 LANGUAGE plpgsql;
 
+
+
 CREATE OR REPLACE FUNCTION real_medium.is_favorited_article(_article_id text, _user_id text = NULL)
         RETURNS bool
         AS $$
@@ -217,7 +219,7 @@ BEGIN
                 username,
                 bio,
                 image,
-                CASE WHEN _follower_id = NULL THEN
+                CASE WHEN _follower_id IS NULL THEN
                         FALSE
                 ELSE
                         real_medium.is_following(_id, _follower_id)
@@ -230,7 +232,7 @@ END;
 $$
 LANGUAGE plpgsql;
 
-CREATE OR REPLACE FUNCTION real_medium.get_article_with_author_profile(_article_id text, _follower_id text = NULL)
+CREATE OR REPLACE FUNCTION real_medium.get_article_with_author_profile_v1(_article_id text, _follower_id text = NULL)
         RETURNS SETOF real_medium.tagged_article_with_author_profile
         AS $$
 BEGIN
@@ -259,7 +261,9 @@ END;
 $$
 LANGUAGE plpgsql;
 
-CREATE OR REPLACE FUNCTION real_medium.get_article_with_author_profile_by_slug(_slug varchar(255), _follower_id text = NULL)
+
+
+CREATE OR REPLACE FUNCTION real_medium.get_article_with_author_profile_by_slug_v1(_slug varchar(255), _follower_id text = NULL)
         RETURNS SETOF real_medium.tagged_article_with_author_profile
         AS $$
 DECLARE
@@ -296,6 +300,8 @@ END;
 $$
 LANGUAGE plpgsql;
 
+
+
 CREATE OR REPLACE FUNCTION real_medium.get_feed_articles(_user_id text, _limit int = 20, _offset int = 0)
         RETURNS SETOF real_medium.tagged_article_with_author_profile
         AS $$
@@ -330,55 +336,6 @@ WHERE
 ORDER BY
         created_at DESC
 LIMIT _limit OFFSET _offset;
-END;
-$$
-LANGUAGE plpgsql;
-
-CREATE OR REPLACE FUNCTION real_medium.update_article_by_slug(_old_slug varchar(255), _user_id text, _title varchar(255) = NULL, _new_slug varchar(255) = NULL, _description text = NULL, _body text = NULL)
-        RETURNS SETOF TEXT
-        AS $$
-BEGIN
-        RETURN QUERY UPDATE
-                real_medium.articles
-        SET
-                title = COALESCE(_title, title),
-                slug = COALESCE(_new_slug, slug),
-                description = COALESCE(_description, description),
-                body = COALESCE(_body, body),
-                updated_at = NOW()
-        WHERE
-                slug = _old_slug
-                AND user_id = _user_id
-        RETURNING
-                article_id;
-END;
-$$
-LANGUAGE plpgsql;
-
-CREATE OR REPLACE FUNCTION real_medium.get_article_id_by_slug(_slug varchar(255))
-        RETURNS SETOF TEXT
-        AS $$
-BEGIN
-        RETURN QUERY
-        SELECT
-                article_id
-        FROM
-                real_medium.articles
-        WHERE
-                slug = _slug;
-END;
-$$
-LANGUAGE plpgsql;
-
-CREATE OR REPLACE FUNCTION real_medium.delete_article_by_slug(_slug varchar(255), _user_id text)
-        RETURNS SETOF TEXT
-        AS $$
-BEGIN
-        RETURN QUERY DELETE FROM real_medium.articles
-        WHERE slug = _slug
-                AND user_id = _user_id
-        RETURNING
-                article_id;
 END;
 $$
 LANGUAGE plpgsql;
@@ -449,5 +406,3 @@ LANGUAGE plpgsql;
 CREATE INDEX IF NOT EXISTS idx_createdat ON real_medium.articles(created_at DESC);
 
 CREATE INDEX IF NOT EXISTS idx_tagname ON real_medium.tag_list(tag_name);
-
-

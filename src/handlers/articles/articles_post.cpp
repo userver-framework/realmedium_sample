@@ -4,6 +4,7 @@
 
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
+#include "dto/article.hpp"
 #include "models/article.hpp"
 #include "utils/errors.hpp"
 #include "utils/slugify.hpp"
@@ -62,7 +63,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     );
 
     userver::formats::json::ValueBuilder builder;
-    builder["article"] = res.AsSingleRow<real_medium::models::TaggedArticleWithProfile>();
+    builder["article"] = dto::ToArticle(res.AsSingleRow<models::TaggedArticleWithProfile>());
     return builder.ExtractValue();
 }
 }  // namespace real_medium::handlers::articles::post

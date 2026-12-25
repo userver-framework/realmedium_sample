@@ -3,6 +3,7 @@
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "dto/article.hpp"
+#include "models/article.hpp"
 
 namespace real_medium::handlers::articles_favorite::del {
 
@@ -42,7 +43,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     }
 
     userver::formats::json::ValueBuilder builder;
-    builder["article"] = get_article_res.AsSingleRow<real_medium::models::TaggedArticleWithProfile>();
+    builder["article"] = dto::ToArticle(get_article_res.AsSingleRow<models::TaggedArticleWithProfile>());
     return builder.ExtractValue();
 }
 

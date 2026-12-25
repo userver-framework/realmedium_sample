@@ -20,7 +20,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
         return {};
     }
     userver::formats::json::ValueBuilder builder;
-    builder["article"] = real_medium::dto::Article::Parse(*article, userId);
+    builder["article"] = real_medium::dto::ToArticle(*article, userId);
     return builder.ExtractValue();
 }
 

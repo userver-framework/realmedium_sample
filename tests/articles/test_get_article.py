@@ -1,5 +1,7 @@
 from http import HTTPStatus
 
+import pytest
+
 from endpoints import create_article
 from endpoints import get_article
 from endpoints import register_user
@@ -10,7 +12,10 @@ from utils import get_user_token
 from validators import validate_article
 
 
-async def test_get_article(service_client):
+@pytest.mark.parametrize(
+    'tags', [[], ['cpp', 'userver']], ids=['no-tags', 'with-tags'],
+)
+async def test_get_article(service_client, tags):
     user = User()
 
     response = await register_user(service_client, user)
@@ -18,7 +23,7 @@ async def test_get_article(service_client):
 
     user_token = get_user_token(response)
 
-    article = Article(Profile(user))
+    article = Article(Profile(user), tags=tags)
     response = await create_article(service_client, article, user_token)
     assert response.status == HTTPStatus.OK
 

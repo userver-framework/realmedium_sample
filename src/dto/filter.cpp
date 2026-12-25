@@ -6,9 +6,8 @@
 #include <string>
 #include <string_view>
 
-#include <boost/lexical_cast.hpp>
-
 #include <userver/server/http/http_request.hpp>
+#include <userver/utils/from_string.hpp>
 
 #include <docs/api/api.hpp>
 
@@ -18,20 +17,24 @@ namespace real_medium::dto {
 namespace {
 
 std::optional<std::string> GetOptionalArg(const userver::server::http::HttpRequest& request, std::string_view name) {
-    if (!request.HasArg(name)) return std::nullopt;
+    if (!request.HasArg(name)) {
+        return std::nullopt;
+    }
 
     return request.GetArg(name);
 }
 
 std::int32_t
 GetPaginationArg(const userver::server::http::HttpRequest& request, std::string_view name, std::int32_t default_value) {
-    if (!request.HasArg(name)) return default_value;
+    if (!request.HasArg(name)) {
+        return default_value;
+    }
 
-    try {
-        return std::max<std::int32_t>(0, boost::lexical_cast<std::int32_t>(request.GetArg(name)));
-    } catch (const boost::bad_lexical_cast&) {
+    const auto value = userver::utils::FromStringNoThrow<std::int32_t>(request.GetArg(name));
+    if (!value) {
         throw utils::error::ValidationException("filters", "invalid filters entered");
     }
+    return std::max<std::int32_t>(0, *value);
 }
 
 }  // namespace

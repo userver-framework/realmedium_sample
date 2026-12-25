@@ -32,7 +32,9 @@ size_t CommentsCacheContainer::size() const { return comment_to_key_.size(); }
 std::map<CommentsCacheContainer::Key, CommentsCacheContainer::CommentPtr> CommentsCacheContainer::findComments(
     const Slug& slug
 ) const {
-    if (!comments_to_slug_.count(slug)) return {};
+    if (!comments_to_slug_.count(slug)) {
+        return {};
+    }
     return comments_to_slug_.at(slug);
 }
 

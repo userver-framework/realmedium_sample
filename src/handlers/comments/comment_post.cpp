@@ -2,6 +2,7 @@
 
 #include <dto/comment.hpp>
 #include "comment_post.hpp"
+#include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "models/comment.hpp"
 
@@ -16,7 +17,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     const userver::formats::json::Value& request_json,
     userver::server::request::RequestContext& context
 ) const {
-    auto user_id = context.GetData<std::optional<std::string>>("id");
+    auto user_id = context.GetData(auth::kUserId);
     const auto comment_json =
         userver::formats::json::FromString(request.RequestBody())["comment"].As<handlers::AddComment>();
 

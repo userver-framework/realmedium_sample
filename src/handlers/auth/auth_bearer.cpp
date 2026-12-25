@@ -1,5 +1,6 @@
 #include "auth_bearer.hpp"
 #include "auth/jwt.hpp"
+#include "auth/request_context.hpp"
 #include "db/sql.hpp"
 
 #include <optional>
@@ -41,7 +42,7 @@ AuthCheckerBearer::AuthCheckResult AuthCheckerBearer::CheckAuth(
     const auto& auth_value = request.GetHeader(userver::http::headers::kAuthorization);
     if (auth_value.empty()) {
         if (!is_required_) {
-            request_context.SetData("id", std::optional<std::string>(std::nullopt));
+            request_context.EmplaceData(kUserId, std::nullopt);
             return {};
         }
         return AuthCheckResult{
@@ -82,7 +83,7 @@ AuthCheckerBearer::AuthCheckResult AuthCheckerBearer::CheckAuth(
         };
     }
 
-    request_context.SetData("id", std::move(id));
+    request_context.SetData(kUserId, std::move(id));
     return {};
 }
 

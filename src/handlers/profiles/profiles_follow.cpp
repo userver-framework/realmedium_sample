@@ -1,26 +1,24 @@
 #include <docs/api/api.hpp>
+#include <utility>
 
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "models/profile.hpp"
 #include "profiles_follow.hpp"
-#include "utils/make_error.hpp"
+#include "utils/errors.hpp"
 
-#include <userver/formats/yaml/value_builder.hpp>
 #include <userver/server/handlers/http_handler_base.hpp>
 #include <userver/storages/postgres/cluster.hpp>
 #include <userver/storages/postgres/component.hpp>
 
-using namespace userver::formats;
 using namespace userver::server::http;
 using namespace userver::server::request;
 using namespace userver::storages::postgres;
 
 namespace real_medium::handlers::profiles::post {
 
-userver::formats::json::Value Handler::HandleRequestJsonThrow(
+std::string Handler::HandleApiRequest(
     const userver::server::http::HttpRequest& request,
-    const userver::formats::json::Value&,
     userver::server::request::RequestContext& context
 ) const {
     auto user_id = context.GetData(auth::kUserId);
@@ -51,7 +49,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
         userver::storages::postgres::ClusterHostType::kSlave, sql::kFollowingUser, username_id, user_id
     );
 
-    const auto profile = res_following.AsSingleRow<handlers::Profile>(userver::storages::postgres::kRowTag);
+    auto profile = res_following.AsSingleRow<handlers::Profile>(userver::storages::postgres::kRowTag);
 
     if (!profile.following) {
         auto& response = request.GetHttpResponse();
@@ -59,9 +57,6 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
         return utils::error::MakeError("user_id", "has already followed");
     }
 
-    userver::formats::json::ValueBuilder builder;
-    builder["profile"] = profile;
-
-    return builder.ExtractValue();
+    return ToJsonString(ProfileResponse{.profile = std::move(profile)});
 }
 }  // namespace real_medium::handlers::profiles::post

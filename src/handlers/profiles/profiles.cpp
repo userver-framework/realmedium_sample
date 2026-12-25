@@ -1,25 +1,23 @@
 #include "profiles.hpp"
 #include <docs/api/api.hpp>
 #include <string>
+#include <utility>
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "models/profile.hpp"
-#include "utils/make_error.hpp"
+#include "utils/errors.hpp"
 
-#include <userver/formats/yaml/value_builder.hpp>
 #include <userver/server/handlers/http_handler_base.hpp>
 #include <userver/storages/postgres/cluster.hpp>
 #include <userver/storages/postgres/component.hpp>
 
-using namespace userver::formats;
 using namespace userver::server::http;
 using namespace userver::server::request;
 using namespace userver::storages::postgres;
 
 namespace real_medium::handlers::profiles::get {
 
-json::Value Handler::HandleRequestJsonThrow(const HttpRequest& request, const json::Value&, RequestContext& context)
-    const {
+std::string Handler::HandleApiRequest(const HttpRequest& request, RequestContext& context) const {
     auto user_id = context.GetData(auth::kUserId);
     const auto& username = request.GetPathArg("username");
     auto res = GetPg().Execute(ClusterHostType::kMaster, sql::kGetProfileByUsername, username, user_id);
@@ -31,10 +29,7 @@ json::Value Handler::HandleRequestJsonThrow(const HttpRequest& request, const js
 
     auto profile = res.AsSingleRow<handlers::Profile>(userver::storages::postgres::kRowTag);
 
-    userver::formats::json::ValueBuilder builder;
-    builder["profile"] = profile;
-
-    return builder.ExtractValue();
+    return ToJsonString(ProfileResponse{.profile = std::move(profile)});
 }
 
 }  // namespace real_medium::handlers::profiles::get

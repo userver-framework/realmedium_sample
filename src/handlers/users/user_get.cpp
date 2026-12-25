@@ -2,13 +2,12 @@
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "models/user.hpp"
-#include "utils/make_error.hpp"
+#include "utils/errors.hpp"
 
 namespace real_medium::handlers::users::get {
 
-userver::formats::json::Value Handler::HandleRequestJsonThrow(
+std::string Handler::HandleApiRequest(
     const userver::server::http::HttpRequest& request,
-    const userver::formats::json::Value& /*request_json*/,
     userver::server::request::RequestContext& context
 ) const {
     auto user_id = context.GetData(auth::kUserId);

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string_view>
+
 #include "cache/comments_cache.hpp"
 #include "handlers/common.hpp"
 
@@ -14,9 +16,8 @@ public:
         const userver::components::ComponentContext& component_context
     );
 
-    userver::formats::json::Value HandleRequestJsonThrow(
+    std::string HandleApiRequest(
         const userver::server::http::HttpRequest& request,
-        const userver::formats::json::Value& request_json,
         userver::server::request::RequestContext& context
     ) const override;
 

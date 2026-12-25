@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string_view>
+
 #include "handlers/common.hpp"
 
 namespace real_medium::handlers::profiles::post {
@@ -10,9 +12,8 @@ public:
 
     using Common::Common;
 
-    userver::formats::json::Value HandleRequestJsonThrow(
+    std::string HandleApiRequest(
         const userver::server::http::HttpRequest& request,
-        const userver::formats::json::Value&,
         userver::server::request::RequestContext& context
     ) const override;
 };

@@ -1,26 +1,19 @@
 #pragma once
 
+#include <optional>
 #include <string>
-#include <tuple>
 
 #include <docs/api/api.hpp>
-#include <userver/formats/json.hpp>
-#include <userver/formats/parse/common_containers.hpp>
 
-#include "models/comment.hpp"
+namespace real_medium::models {
+struct Comment;
+struct CachedComment;
+}  // namespace real_medium::models
 
 namespace real_medium::dto {
 
-struct Comment final {
-    static Comment Parse(const real_medium::models::CachedComment& cachedComment, std::optional<std::string> userId);
-    int32_t id;
-    userver::storages::postgres::TimePointTz createdAt;
-    userver::storages::postgres::TimePointTz updatedAt;
-    std::string body;
-    handlers::Profile author;
-};
+handlers::Comment ToComment(models::Comment comment);
 
-userver::formats::json::Value
-Serialize(const Comment& comment, userver::formats::serialize::To<userver::formats::json::Value>);
+handlers::Comment ToComment(const models::CachedComment& comment, const std::optional<std::string>& user_id);
 
 }  // namespace real_medium::dto

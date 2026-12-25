@@ -4,13 +4,12 @@
 
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
-#include "utils/make_error.hpp"
+#include "utils/errors.hpp"
 
 namespace real_medium::handlers::comments::del {
 
-userver::formats::json::Value Handler::HandleRequestJsonThrow(
+std::string Handler::HandleApiRequest(
     const userver::server::http::HttpRequest& request,
-    const userver::formats::json::Value& /*request_json*/,
     userver::server::request::RequestContext& context
 ) const {
     auto user_id = context.GetData(auth::kUserId);
@@ -37,7 +36,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
         return utils::error::MakeError("user_id", "This user does not own this comment.");
     }
 
-    return {};
+    return "null";
 }
 
 }  // namespace real_medium::handlers::comments::del

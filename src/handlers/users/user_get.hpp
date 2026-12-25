@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string_view>
+
 #include <userver/storages/postgres/cluster.hpp>
 
 #include "handlers/users/user_handler_base.hpp"
@@ -12,9 +14,8 @@ public:
 
     using UserHandlerBase::UserHandlerBase;
 
-    userver::formats::json::Value HandleRequestJsonThrow(
+    std::string HandleApiRequest(
         const userver::server::http::HttpRequest& request,
-        const userver::formats::json::Value& request_json,
         userver::server::request::RequestContext& context
     ) const override;
 };

@@ -16,10 +16,9 @@ public:
 
     using Common::Common;
 
-    userver::formats::json::Value HandleRequestJsonThrow(
+    std::string HandleApiRequest(
         const userver::server::http::HttpRequest& request,
-        const userver::formats::json::Value&,
-        userver::server::request::RequestContext& request_context
+        userver::server::request::RequestContext& context
     ) const override;
 };
 

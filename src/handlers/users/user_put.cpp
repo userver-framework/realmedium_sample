@@ -10,20 +10,20 @@
 
 namespace real_medium::handlers::users::put {
 
-userver::formats::json::Value Handler::HandleRequestJsonThrow(
+std::string Handler::HandleApiRequest(
     const userver::server::http::HttpRequest& request,
-    const userver::formats::json::Value& request_json,
     userver::server::request::RequestContext& context
 ) const {
     auto user_id = context.GetData(auth::kUserId);
 
-    handlers::UserUpdateDTO user_change_data = request_json["user"].As<handlers::UserUpdateDTO>();
+    const auto user_change_data =
+        FromJsonString(request.RequestBody(), userver::formats::parse::To<UpdateUserRequest>{}).user;
 
     try {
         validator::validate(user_change_data);
     } catch (const utils::error::ValidationException& err) {
         request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-        return err.GetDetails();
+        return err.GetResponseBody();
     }
 
     std::optional<std::string> password_hash = std::nullopt;

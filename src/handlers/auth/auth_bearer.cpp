@@ -73,7 +73,8 @@ AuthCheckerBearer::AuthCheckResult AuthCheckerBearer::CheckAuth(
         };
     }
 
-    const auto res = pg_cluster_->Execute(userver::storages::postgres::ClusterHostType::kSlave, sql::kFindUserById, *id);
+    const auto res =
+        pg_cluster_->Execute(userver::storages::postgres::ClusterHostType::kSlave, sql::kFindUserById, *id);
     if (res.IsEmpty()) {
         return AuthCheckResult{
             AuthCheckResult::Status::kTokenNotFound,

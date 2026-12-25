@@ -36,14 +36,26 @@ handlers::Article ToArticle(const models::FullArticleInfo& model, const std::opt
         .updatedAt = userver::utils::datetime::TimePointTz{model.updatedAt.GetUnderlying()},
         .favorited = user_id && model.articleFavoritedByUserIds.contains(*user_id),
         .favoritesCount = static_cast<std::int64_t>(model.articleFavoritedByUsernames.size()),
-        .author =
-            handlers::Profile{
-                .username = model.authorInfo.username,
-                .bio = model.authorInfo.bio,
-                .image = model.authorInfo.image,
-                .following = user_id && model.authorFollowedByUsersIds.contains(*user_id),
-            },
+        .author = handlers::Profile{
+            .username = model.authorInfo.username,
+            .bio = model.authorInfo.bio,
+            .image = model.authorInfo.image,
+            .following = user_id && model.authorFollowedByUsersIds.contains(*user_id),
+        },
     };
+}
+
+handlers::MultipleArticlesResponse ToArticlesResponse(
+    const std::vector<std::shared_ptr<const models::FullArticleInfo>>& articles,
+    const std::optional<std::string>& user_id
+) {
+    handlers::MultipleArticlesResponse response;
+    response.articles.reserve(articles.size());
+    for (const auto& article : articles) {
+        response.articles.push_back(ToArticle(*article, user_id));
+    }
+    response.articlesCount = static_cast<std::int64_t>(response.articles.size());
+    return response;
 }
 
 }  // namespace real_medium::dto

@@ -1,6 +1,6 @@
-#include <string>
-
 #include "users.hpp"
+
+#include <string>
 
 #include <docs/api/api.hpp>
 #include <userver/crypto/hash.hpp>
@@ -8,22 +8,23 @@
 #include "db/sql.hpp"
 #include "models/user.hpp"
 #include "utils/errors.hpp"
-#include "utils/make_error.hpp"
 #include "utils/random.hpp"
 #include "validators/validators.hpp"
 
 namespace real_medium::handlers::users::post {
 
-userver::formats::json::Value RegisterUser::
-    HandleRequestJsonThrow(const userver::server::http::HttpRequest& request, const userver::formats::json::Value& request_json, userver::server::request::RequestContext&)
-        const {
-    handlers::UserRegistrationDTO user_register = request_json["user"].As<handlers::UserRegistrationDTO>();
+std::string RegisterUser::HandleApiRequest(
+    const userver::server::http::HttpRequest& request,
+    userver::server::request::RequestContext&
+) const {
+    const auto user_register =
+        FromJsonString(request.RequestBody(), userver::formats::parse::To<NewUserRequest>{}).user;
 
     try {
         validator::validate(user_register);
     } catch (const utils::error::ValidationException& err) {
         request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-        return err.GetDetails();
+        return err.GetResponseBody();
     }
 
     auto salt = utils::random::GenerateSalt();

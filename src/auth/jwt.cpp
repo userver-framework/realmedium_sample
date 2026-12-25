@@ -29,8 +29,9 @@ std::optional<std::string> Jwt::VerifyUserId(std::string_view token) const {
     userver::formats::json::Value payload;
     try {
         payload = userver::crypto::jwt::Verify(
-            token, keys_.verifier, {.expiration = userver::crypto::jwt::ExpirationPolicy::kOptional}
-        ).payload;
+                      token, keys_.verifier, {.expiration = userver::crypto::jwt::ExpirationPolicy::kOptional}
+        )
+                      .payload;
     } catch (const userver::crypto::VerificationError&) {
         return std::nullopt;
     }

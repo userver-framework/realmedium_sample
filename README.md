@@ -8,7 +8,8 @@ This codebase was created to demonstrate a fully fledged backend application bui
 
 ### Prerequisites
 
-Use a version of userver that provides `<userver/crypto/jwt.hpp>`.
+Use a version of userver that provides `<userver/crypto/jwt.hpp>` and supports
+typed tags in `userver::server::request::RequestContext`.
 [Install userver](https://userver.tech/de/dab/md_en_2userver_2build_2build.html#ways_to_get_userver) into the system
 or clone it from the repository root and install its dependencies:
 

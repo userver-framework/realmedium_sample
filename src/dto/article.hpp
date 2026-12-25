@@ -5,16 +5,17 @@
 #include <string>
 #include <vector>
 
+#include <userver/storages/postgres/postgres_fwd.hpp>
+
 #include <docs/api/api.hpp>
 
 namespace real_medium::models {
 struct FullArticleInfo;
-struct TaggedArticleWithProfile;
 }  // namespace real_medium::models
 
 namespace real_medium::dto {
 
-handlers::Article ToArticle(models::TaggedArticleWithProfile model);
+handlers::SingleArticleResponse ToArticleResponse(const userver::storages::postgres::ResultSet& result);
 
 handlers::Article ToArticle(const models::FullArticleInfo& model, const std::optional<std::string>& user_id);
 

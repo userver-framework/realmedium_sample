@@ -9,7 +9,6 @@
 #include "db/sql.hpp"
 #include "handlers/users/user_handler_base.hpp"
 #include "models/user.hpp"
-#include "utils/errors.hpp"
 #include "validators/validators.hpp"
 
 namespace real_medium::handlers::users_login::post {
@@ -29,12 +28,7 @@ public:
         const auto user_login =
             FromJsonString(request.RequestBody(), userver::formats::parse::To<LoginUserRequest>{}).user;
 
-        try {
-            validator::validate(user_login);
-        } catch (const utils::error::ValidationException& err) {
-            request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-            return err.GetResponseBody();
-        }
+        validator::validate(user_login);
 
         auto salt = GetPg().Execute(
             userver::storages::postgres::ClusterHostType::kMaster, sql::kGetSaltByEmail, user_login.email

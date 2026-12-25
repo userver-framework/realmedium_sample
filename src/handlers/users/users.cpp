@@ -20,12 +20,7 @@ std::string RegisterUser::HandleApiRequest(
     const auto user_register =
         FromJsonString(request.RequestBody(), userver::formats::parse::To<NewUserRequest>{}).user;
 
-    try {
-        validator::validate(user_register);
-    } catch (const utils::error::ValidationException& err) {
-        request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-        return err.GetResponseBody();
-    }
+    validator::validate(user_register);
 
     auto salt = utils::random::GenerateSalt();
     auto hash_password = userver::crypto::hash::Sha256(user_register.password.value() + salt);

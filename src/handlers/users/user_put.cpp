@@ -1,6 +1,7 @@
 #include "user_put.hpp"
 #include <docs/api/api.hpp>
 #include <userver/crypto/hash.hpp>
+#include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "models/user.hpp"
 #include "utils/errors.hpp"
@@ -14,7 +15,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     const userver::formats::json::Value& request_json,
     userver::server::request::RequestContext& context
 ) const {
-    auto user_id = context.GetData<std::optional<std::string>>("id");
+    auto user_id = context.GetData(auth::kUserId);
 
     handlers::UserUpdateDTO user_change_data = request_json["user"].As<handlers::UserUpdateDTO>();
 

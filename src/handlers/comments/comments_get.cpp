@@ -5,6 +5,7 @@
 #include <userver/formats/serialize/common_containers.hpp>
 #include <userver/storages/postgres/cluster.hpp>
 
+#include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "dto/comment.hpp"
 #include "utils/make_error.hpp"
@@ -23,7 +24,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     const userver::formats::json::Value& /*request_json*/,
     userver::server::request::RequestContext& context
 ) const {
-    auto user_id = context.GetData<std::optional<std::string>>("id");
+    auto user_id = context.GetData(auth::kUserId);
     const auto& slug = request.GetPathArg("slug");
     const auto articles_data = GetArticlesCache().Get();
     userver::formats::json::ValueBuilder result = userver::formats::json::MakeObject();

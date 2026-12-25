@@ -1,4 +1,5 @@
 #include "articles_slug_get.hpp"
+#include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "dto/article.hpp"
 #include "models/article.hpp"
@@ -11,7 +12,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     userver::server::request::RequestContext& context
 ) const {
     const auto& slug = request.GetPathArg("slug");
-    const std::optional<std::string> userId = context.GetData<std::optional<std::string>>("id");
+    const std::optional<std::string> userId = context.GetData(auth::kUserId);
     auto data = GetArticlesCache().Get();
     auto article = data->findArticleBySlug(slug);
     if (article == nullptr) {

@@ -1,6 +1,7 @@
 #include "profiles.hpp"
 #include <docs/api/api.hpp>
 #include <string>
+#include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "models/profile.hpp"
 #include "utils/make_error.hpp"
@@ -19,7 +20,7 @@ namespace real_medium::handlers::profiles::get {
 
 json::Value Handler::HandleRequestJsonThrow(const HttpRequest& request, const json::Value&, RequestContext& context)
     const {
-    auto user_id = context.GetData<std::optional<std::string>>("id");
+    auto user_id = context.GetData(auth::kUserId);
     const auto& username = request.GetPathArg("username");
     auto res = GetPg().Execute(ClusterHostType::kMaster, sql::kGetProfileByUsername, username, user_id);
     if (res.IsEmpty()) {

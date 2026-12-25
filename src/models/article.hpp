@@ -1,12 +1,15 @@
 #pragma once
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <tuple>
-#include <userver/formats/json/value_builder.hpp>
+#include <unordered_set>
+#include <vector>
+
 #include <userver/storages/postgres/io/chrono.hpp>
 #include <userver/storages/postgres/io/pg_types.hpp>
-#include <vector>
+
 #include "profile.hpp"
 #include "user.hpp"
 
@@ -74,9 +77,6 @@ struct TaggedArticleWithProfile {
         );
     }
 };
-
-userver::formats::json::Value
-Serialize(const TaggedArticleWithProfile& article, userver::formats::serialize::To<userver::formats::json::Value>);
 
 }  // namespace real_medium::models
 

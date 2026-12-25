@@ -29,7 +29,7 @@ userver::formats::json::Value Handler::HandleRequestJsonThrow(
     auto recent_articles = data->getRecent(filter);
     userver::formats::json::ValueBuilder builder;
     builder["articles"] = userver::formats::common::Type::kArray;
-    for (auto& article : recent_articles) builder["articles"].PushBack(dto::Article::Parse(*article, user_id));
+    for (auto& article : recent_articles) builder["articles"].PushBack(dto::ToArticle(*article, user_id));
     builder["articlesCount"] = recent_articles.size();
     return builder.ExtractValue();
 }

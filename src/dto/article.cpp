@@ -1,67 +1,49 @@
 #include "article.hpp"
-#include "validators/length_validator.hpp"
+
+#include <cstdint>
+#include <utility>
+#include <vector>
+
+#include <userver/utils/datetime/timepoint_tz.hpp>
+
+#include "models/article.hpp"
 
 namespace real_medium::dto {
 
-Article Article::Parse(const models::TaggedArticleWithProfile& model) {
-    Article article;
-    article.slug = model.slug;
-    article.title = model.title;
-    article.description = model.description;
-    article.body = model.body;
-    article.tags = model.tags;
-    article.createdAt = model.createdAt;
-    article.updatedAt = model.updatedAt;
-    article.favoritesCount = model.favoritesCount;
-    article.isFavorited = model.isFavorited;
-    article.profile.bio = model.authorProfile.bio;
-    article.profile.image = model.authorProfile.image;
-    article.profile.username = model.authorProfile.username;
-    article.profile.following = model.authorProfile.following;
-    return article;
+handlers::Article ToArticle(models::TaggedArticleWithProfile model) {
+    return {
+        .slug = std::move(model.slug),
+        .title = std::move(model.title),
+        .description = std::move(model.description),
+        .body = std::move(model.body),
+        .tags = std::move(model.tags).value_or(std::vector<std::string>{}),
+        .createdAt = userver::utils::datetime::TimePointTz{model.createdAt.GetUnderlying()},
+        .updatedAt = userver::utils::datetime::TimePointTz{model.updatedAt.GetUnderlying()},
+        .favorited = model.isFavorited,
+        .favoritesCount = model.favoritesCount,
+        .author = std::move(model.authorProfile),
+    };
 }
 
-Article Article::Parse(const models::FullArticleInfo& model, std::optional<std::string> authUserId) {
-    Article article;
-    article.slug = model.slug;
-    article.title = model.title;
-    article.description = model.description;
-    article.body = model.body;
-    if (!model.tags.empty()) article.tags = std::vector<std::string>(model.tags.begin(), model.tags.end());
-    article.createdAt = model.createdAt;
-    article.updatedAt = model.updatedAt;
-    article.favoritesCount = model.articleFavoritedByUsernames.size();
-    article.isFavorited =
-        authUserId ? model.articleFavoritedByUserIds.find(authUserId.value()) != model.articleFavoritedByUserIds.end()
-                   : false;
-    article.profile.bio = model.authorInfo.bio;
-    article.profile.image = model.authorInfo.image;
-    article.profile.username = model.authorInfo.username;
-    article.profile.following =
-        authUserId ? model.authorFollowedByUsersIds.find(authUserId.value()) != model.authorFollowedByUsersIds.end()
-                   : false;
-    return article;
-}
-
-userver::formats::json::Value
-Serialize(const Article& article, userver::formats::serialize::To<userver::formats::json::Value>) {
-    userver::formats::json::ValueBuilder builder;
-    builder["slug"] = article.slug;
-    builder["title"] = article.title;
-    builder["description"] = article.description;
-    builder["body"] = article.body;
-    builder["tags"] = userver::formats::common::Type::kArray;
-    if (article.tags) {
-        std::for_each(article.tags->begin(), article.tags->end(), [&builder](const auto& tag) {
-            builder["tags"].PushBack(tag);
-        });
-    }
-    builder["createdAt"] = article.createdAt;
-    builder["updatedAt"] = article.updatedAt;
-    builder["favoritesCount"] = article.favoritesCount;
-    builder["favorited"] = article.isFavorited;
-    builder["author"] = article.profile;
-    return builder.ExtractValue();
+handlers::Article ToArticle(const models::FullArticleInfo& model, const std::optional<std::string>& user_id) {
+    return {
+        .slug = model.slug,
+        .title = model.title,
+        .description = model.description,
+        .body = model.body,
+        .tags = std::vector<std::string>(model.tags.begin(), model.tags.end()),
+        .createdAt = userver::utils::datetime::TimePointTz{model.createdAt.GetUnderlying()},
+        .updatedAt = userver::utils::datetime::TimePointTz{model.updatedAt.GetUnderlying()},
+        .favorited = user_id && model.articleFavoritedByUserIds.contains(*user_id),
+        .favoritesCount = static_cast<std::int64_t>(model.articleFavoritedByUsernames.size()),
+        .author =
+            handlers::Profile{
+                .username = model.authorInfo.username,
+                .bio = model.authorInfo.bio,
+                .image = model.authorInfo.image,
+                .following = user_id && model.authorFollowedByUsersIds.contains(*user_id),
+            },
+    };
 }
 
 }  // namespace real_medium::dto

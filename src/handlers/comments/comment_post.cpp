@@ -52,10 +52,12 @@ std::string Handler::HandleApiRequest(
         return utils::error::MakeError("none", "Unknown error. The comment was not added to the database.");
     }
 
-    return ToJsonString(SingleCommentResponse{
-        .comment =
-            dto::ToComment(res_ins_new_comment.AsSingleRow<models::Comment>(userver::storages::postgres::kRowTag)),
-    });
+    return ToJsonString(
+        SingleCommentResponse{
+            .comment =
+                dto::ToComment(res_ins_new_comment.AsSingleRow<models::Comment>(userver::storages::postgres::kRowTag)),
+        }
+    );
 }
 
 }  // namespace real_medium::handlers::comments::post

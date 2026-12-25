@@ -12,8 +12,10 @@ public:
 
     using Common::Common;
 
-    std::string HandleApiRequest(const userver::server::http::HttpRequest&, userver::server::request::RequestContext&)
-        const override;
+    std::string HandleApiRequest(
+        const userver::server::http::HttpRequest&,
+        userver::server::request::RequestContext&
+    ) const override;
 };
 
 }  // namespace real_medium::handlers::tags::get

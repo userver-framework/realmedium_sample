@@ -13,9 +13,10 @@
 
 namespace real_medium::handlers::users::post {
 
-std::string RegisterUser::
-    HandleApiRequest(const userver::server::http::HttpRequest& request, userver::server::request::RequestContext&)
-        const {
+std::string RegisterUser::HandleApiRequest(
+    const userver::server::http::HttpRequest& request,
+    userver::server::request::RequestContext&
+) const {
     const auto user_register =
         FromJsonString(request.RequestBody(), userver::formats::parse::To<NewUserRequest>{}).user;
 

@@ -15,8 +15,10 @@ TEST(SlugifyTest, TestEnglish4) { EXPECT_EQ(Slugify("ab  c"), "ab-c"); }
 
 TEST(SlugifyTest, TestEnglish5) {
     EXPECT_EQ(
-        Slugify("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012345"
-                "6789-._~:/?#[]@!$&'()*+,;="),
+        Slugify(
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012345"
+            "6789-._~:/?#[]@!$&'()*+,;="
+        ),
         "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz0123456789"
     );
 }

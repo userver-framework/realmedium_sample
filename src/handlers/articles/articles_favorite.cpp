@@ -41,9 +41,11 @@ std::string Handler::HandleApiRequest(
         return "null";
     }
 
-    return ToJsonString(SingleArticleResponse{
-        .article = dto::ToArticle(get_article_res.AsSingleRow<models::TaggedArticleWithProfile>())
-    });
+    return ToJsonString(
+        SingleArticleResponse{
+            .article = dto::ToArticle(get_article_res.AsSingleRow<models::TaggedArticleWithProfile>())
+        }
+    );
 }
 
 }  // namespace real_medium::handlers::articles_favorite::post

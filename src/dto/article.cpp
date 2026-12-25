@@ -36,13 +36,12 @@ handlers::Article ToArticle(const models::FullArticleInfo& model, const std::opt
         .updatedAt = userver::utils::datetime::TimePointTz{model.updatedAt.GetUnderlying()},
         .favorited = user_id && model.articleFavoritedByUserIds.contains(*user_id),
         .favoritesCount = static_cast<std::int64_t>(model.articleFavoritedByUsernames.size()),
-        .author =
-            handlers::Profile{
-                .username = model.authorInfo.username,
-                .bio = model.authorInfo.bio,
-                .image = model.authorInfo.image,
-                .following = user_id && model.authorFollowedByUsersIds.contains(*user_id),
-            },
+        .author = handlers::Profile{
+            .username = model.authorInfo.username,
+            .bio = model.authorInfo.bio,
+            .image = model.authorInfo.image,
+            .following = user_id && model.authorFollowedByUsersIds.contains(*user_id),
+        },
     };
 }
 

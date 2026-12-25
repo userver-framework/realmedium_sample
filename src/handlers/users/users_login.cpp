@@ -22,9 +22,10 @@ public:
 
     using UserHandlerBase::UserHandlerBase;
 
-    std::string
-    HandleApiRequest(const userver::server::http::HttpRequest& request, userver::server::request::RequestContext&)
-        const override {
+    std::string HandleApiRequest(
+        const userver::server::http::HttpRequest& request,
+        userver::server::request::RequestContext&
+    ) const override {
         const auto user_login =
             FromJsonString(request.RequestBody(), userver::formats::parse::To<LoginUserRequest>{}).user;
 

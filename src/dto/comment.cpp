@@ -24,13 +24,12 @@ handlers::Comment ToComment(const models::CachedComment& comment, const std::opt
         .createdAt = userver::utils::datetime::TimePointTz{comment.created_at.GetUnderlying()},
         .updatedAt = userver::utils::datetime::TimePointTz{comment.updated_at.GetUnderlying()},
         .body = comment.body,
-        .author =
-            {
-                .username = comment.author.username,
-                .bio = comment.author.bio,
-                .image = comment.author.image,
-                .following = user_id && comment.following.contains(*user_id),
-            },
+        .author = {
+            .username = comment.author.username,
+            .bio = comment.author.bio,
+            .image = comment.author.image,
+            .following = user_id && comment.following.contains(*user_id),
+        },
     };
 }
 

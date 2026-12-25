@@ -9,8 +9,10 @@ from utils import Routes
 
 @pytest.mark.parametrize(
     'data',
-    ['{"user":', '{"unrelated": {}}', '{"user": []}', '{"user": {"email": 42}}', '{"user": {}} []'],
-    ids=['malformed-json', 'missing-envelope', 'wrong-envelope-type', 'wrong-payload-field-type', 'trailing-json'],
+    ['{"user":', '{"unrelated": {}}', '{"user": []}',
+        '{"user": {"email": 42}}', '{"user": {}} []'],
+    ids=['malformed-json', 'missing-envelope', 'wrong-envelope-type',
+         'wrong-payload-field-type', 'trailing-json'],
 )
 async def test_login_rejects_invalid_json_body(service_client, data):
     response = await service_client.post(
@@ -24,7 +26,8 @@ async def test_login_rejects_invalid_json_body(service_client, data):
 
 async def test_register_ignores_unknown_envelope_fields(service_client):
     user = User()
-    body = {'metadata': {'values': [None, {'nested': True}]}, **model_dump(user)}
+    body = {'metadata': {'values': [
+        None, {'nested': True}]}, **model_dump(user)}
 
     response = await service_client.post(Routes.REGISTRATION, json=body)
 

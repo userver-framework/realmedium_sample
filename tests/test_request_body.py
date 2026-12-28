@@ -11,7 +11,8 @@ from utils import Routes
     'data',
     ['{"user":', '{"unrelated": {}}', '{"user": []}',
         '{"user":{"email":"valid@example.com","password":"secret"}} []'],
-    ids=['malformed-json', 'missing-envelope', 'wrong-envelope-type', 'trailing-json'],
+    ids=['malformed-json', 'missing-envelope',
+         'wrong-envelope-type', 'trailing-json'],
 )
 async def test_login_rejects_invalid_json_body(service_client, data):
     response = await service_client.post(

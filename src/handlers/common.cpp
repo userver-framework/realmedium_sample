@@ -1,5 +1,7 @@
 #include "common.hpp"
 
+#include <string_view>
+
 #include <userver/components/component_config.hpp>
 #include <userver/components/component_context.hpp>
 #include <userver/formats/json/parser/exception.hpp>
@@ -28,7 +30,17 @@ std::string Common::HandleRequestThrow(
     request.GetHttpResponse().SetContentType(userver::http::content_type::kApplicationJson);
     try {
         return HandleApiRequest(request, context);
-    } catch (const userver::formats::json::parser::ParseError&) {
+    } catch (const userver::formats::json::parser::ParseError& error) {
+        const auto path = error.GetPath();
+        const auto envelope_end = path.find('.');
+        if (envelope_end != std::string_view::npos) {
+            const auto payload_path = path.substr(envelope_end + 1);
+            const auto field = payload_path.substr(0, payload_path.find('.'));
+            if (!field.empty()) {
+                request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
+                return utils::error::MakeError(field, "Invalid field");
+            }
+        }
         // SAX diagnostics can include request data.
         using userver::server::handlers::ExternalBody;
         using userver::server::handlers::RequestParseError;

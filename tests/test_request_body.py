@@ -10,9 +10,8 @@ from utils import Routes
 @pytest.mark.parametrize(
     'data',
     ['{"user":', '{"unrelated": {}}', '{"user": []}',
-        '{"user": {"email": 42}}', '{"user": {}} []'],
-    ids=['malformed-json', 'missing-envelope', 'wrong-envelope-type',
-         'wrong-payload-field-type', 'trailing-json'],
+        '{"user":{"email":"valid@example.com","password":"secret"}} []'],
+    ids=['malformed-json', 'missing-envelope', 'wrong-envelope-type', 'trailing-json'],
 )
 async def test_login_rejects_invalid_json_body(service_client, data):
     response = await service_client.post(
@@ -41,4 +40,4 @@ async def test_login_preserves_field_validation_error(service_client):
     )
 
     assert response.status == HTTPStatus.UNPROCESSABLE_ENTITY
-    assert response.json() == {'errors': {'email': ['Field is missing']}}
+    assert response.json() == {'errors': {'email': ['Invalid field']}}

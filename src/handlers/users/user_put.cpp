@@ -5,7 +5,6 @@
 #include "db/sql.hpp"
 #include "models/user.hpp"
 #include "utils/random.hpp"
-#include "validators/validators.hpp"
 
 namespace real_medium::handlers::users::put {
 
@@ -17,8 +16,6 @@ std::string Handler::HandleApiRequest(
 
     const auto user_change_data =
         FromJsonString(request.RequestBody(), userver::formats::parse::To<UpdateUserRequest>{}).user;
-
-    validator::validate(user_change_data);
 
     std::optional<std::string> password_hash = std::nullopt;
     std::optional<std::string> salt = std::nullopt;

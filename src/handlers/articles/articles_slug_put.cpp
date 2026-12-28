@@ -5,7 +5,6 @@
 #include "dto/article.hpp"
 #include "utils/errors.hpp"
 #include "utils/slugify.hpp"
-#include "validators/validators.hpp"
 
 #include <docs/api/api.hpp>
 
@@ -18,7 +17,6 @@ std::string Handler::HandleApiRequest(
     auto slug = request.GetPathArg("slug");
     const auto update_request =
         FromJsonString(request.RequestBody(), userver::formats::parse::To<UpdateArticleRequestBody>{}).article;
-    validator::validate(update_request);
     auto user_id = context.GetData(auth::kUserId);
 
     std::string article_id;

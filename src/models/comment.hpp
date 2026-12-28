@@ -1,27 +1,16 @@
 #pragma once
 
-#include <optional>
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <unordered_set>
-#include "models/profile.hpp"
 #include "models/user.hpp"
 
 #include <userver/storages/postgres/io/chrono.hpp>
 #include <userver/storages/postgres/io/pg_types.hpp>
 
 namespace real_medium::models {
-using CommentId = int32_t;
-
-struct Comment {
-    CommentId id;
-    userver::storages::postgres::TimePointTz created_at;
-    userver::storages::postgres::TimePointTz updated_at;
-    std::string body;
-    real_medium::handlers::Profile author;
-
-    auto Introspect() { return std::tie(id, created_at, updated_at, body, author); }
-};
+using CommentId = std::int32_t;
 
 struct CachedComment {
     CommentId id;

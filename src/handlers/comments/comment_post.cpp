@@ -5,8 +5,6 @@
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "dto/comment.hpp"
-#include "models/comment.hpp"
-
 #include "utils/errors.hpp"
 #include "validators/validators.hpp"
 
@@ -20,12 +18,7 @@ std::string Handler::HandleApiRequest(
     const auto comment_json =
         FromJsonString(request.RequestBody(), userver::formats::parse::To<NewCommentRequest>{}).comment;
 
-    try {
-        validator::validate(comment_json);
-    } catch (const utils::error::ValidationException& err) {
-        request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-        return err.GetResponseBody();
-    }
+    validator::validate(comment_json);
 
     const auto& comment_body = comment_json.body;
     const auto& slug = request.GetPathArg("slug");
@@ -52,12 +45,7 @@ std::string Handler::HandleApiRequest(
         return utils::error::MakeError("none", "Unknown error. The comment was not added to the database.");
     }
 
-    return ToJsonString(
-        SingleCommentResponse{
-            .comment =
-                dto::ToComment(res_ins_new_comment.AsSingleRow<models::Comment>(userver::storages::postgres::kRowTag)),
-        }
-    );
+    return ToJsonString(SingleCommentResponse{.comment = dto::ToComment(res_ins_new_comment.Front())});
 }
 
 }  // namespace real_medium::handlers::comments::post

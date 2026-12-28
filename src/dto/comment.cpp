@@ -1,20 +1,24 @@
 #include "comment.hpp"
 
-#include <utility>
+#include <cstdint>
 
+#include <userver/storages/postgres/io/chrono.hpp>
+#include <userver/storages/postgres/row.hpp>
 #include <userver/utils/datetime/timepoint_tz.hpp>
 
 #include "models/comment.hpp"
+#include "models/profile.hpp"
 
 namespace real_medium::dto {
 
-handlers::Comment ToComment(models::Comment comment) {
+handlers::Comment ToComment(const userver::storages::postgres::Row& row) {
+    using userver::storages::postgres::TimePointTz;
     return {
-        .id = comment.id,
-        .createdAt = userver::utils::datetime::TimePointTz{comment.created_at.GetUnderlying()},
-        .updatedAt = userver::utils::datetime::TimePointTz{comment.updated_at.GetUnderlying()},
-        .body = std::move(comment.body),
-        .author = std::move(comment.author),
+        .id = row["comment_id"].As<std::int32_t>(),
+        .createdAt = userver::utils::datetime::TimePointTz{row["created_at"].As<TimePointTz>().GetUnderlying()},
+        .updatedAt = userver::utils::datetime::TimePointTz{row["updated_at"].As<TimePointTz>().GetUnderlying()},
+        .body = row["body"].As<std::string>(),
+        .author = row["author"].As<handlers::Profile>(),
     };
 }
 

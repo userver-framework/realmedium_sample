@@ -9,6 +9,8 @@
 #include <userver/server/handlers/legacy_json_error_builder.hpp>
 #include <userver/storages/postgres/component.hpp>
 
+#include "utils/errors.hpp"
+
 namespace real_medium::handlers {
 
 Common::Common(
@@ -31,6 +33,9 @@ std::string Common::HandleRequestThrow(
         using userver::server::handlers::ExternalBody;
         using userver::server::handlers::RequestParseError;
         throw RequestParseError(ExternalBody{"Invalid JSON body"});
+    } catch (const utils::error::ValidationException& error) {
+        request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
+        return error.GetResponseBody();
     }
 }
 

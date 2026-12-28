@@ -3,7 +3,6 @@
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "dto/article.hpp"
-#include "models/article.hpp"
 #include "utils/errors.hpp"
 #include "utils/slugify.hpp"
 #include "validators/validators.hpp"
@@ -19,12 +18,7 @@ std::string Handler::HandleApiRequest(
     auto slug = request.GetPathArg("slug");
     const auto update_request =
         FromJsonString(request.RequestBody(), userver::formats::parse::To<UpdateArticleRequestBody>{}).article;
-    try {
-        validator::validate(update_request);
-    } catch (const real_medium::utils::error::ValidationException& ex) {
-        request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-        return ex.GetResponseBody();
-    }
+    validator::validate(update_request);
     auto user_id = context.GetData(auth::kUserId);
 
     std::string article_id;
@@ -63,8 +57,6 @@ std::string Handler::HandleApiRequest(
         user_id
     );
 
-    return ToJsonString(
-        SingleArticleResponse{.article = dto::ToArticle(res.AsSingleRow<models::TaggedArticleWithProfile>())}
-    );
+    return ToJsonString(dto::ToArticleResponse(res));
 }
 }  // namespace real_medium::handlers::articles_slug::put

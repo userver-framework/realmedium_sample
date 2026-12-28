@@ -3,7 +3,6 @@
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "dto/article.hpp"
-#include "models/article.hpp"
 
 namespace real_medium::handlers::articles_favorite::post {
 
@@ -41,11 +40,7 @@ std::string Handler::HandleApiRequest(
         return "null";
     }
 
-    return ToJsonString(
-        SingleArticleResponse{
-            .article = dto::ToArticle(get_article_res.AsSingleRow<models::TaggedArticleWithProfile>())
-        }
-    );
+    return ToJsonString(dto::ToArticleResponse(get_article_res));
 }
 
 }  // namespace real_medium::handlers::articles_favorite::post

@@ -4,7 +4,6 @@
 #include "auth/request_context.hpp"
 #include "db/sql.hpp"
 #include "models/user.hpp"
-#include "utils/errors.hpp"
 #include "utils/random.hpp"
 #include "validators/validators.hpp"
 
@@ -19,12 +18,7 @@ std::string Handler::HandleApiRequest(
     const auto user_change_data =
         FromJsonString(request.RequestBody(), userver::formats::parse::To<UpdateUserRequest>{}).user;
 
-    try {
-        validator::validate(user_change_data);
-    } catch (const utils::error::ValidationException& err) {
-        request.SetResponseStatus(userver::server::http::HttpStatus::kUnprocessableEntity);
-        return err.GetResponseBody();
-    }
+    validator::validate(user_change_data);
 
     std::optional<std::string> password_hash = std::nullopt;
     std::optional<std::string> salt = std::nullopt;

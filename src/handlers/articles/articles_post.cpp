@@ -7,7 +7,6 @@
 #include "dto/article.hpp"
 #include "utils/errors.hpp"
 #include "utils/slugify.hpp"
-#include "validators/validators.hpp"
 
 namespace real_medium::handlers::articles::post {
 
@@ -17,13 +16,12 @@ std::string Handler::HandleApiRequest(
 ) const {
     const auto create_article_request =
         FromJsonString(request.RequestBody(), userver::formats::parse::To<NewArticleRequest>{}).article;
-    validator::validate(create_article_request);
 
     const auto user_id = context.GetData(auth::kUserId);
 
     std::string article_id;
     try {
-        const auto slug = real_medium::utils::slug::Slugify(create_article_request.title.value());
+        const auto slug = real_medium::utils::slug::Slugify(create_article_request.title);
 
         const auto res = GetPg().Execute(
             userver::storages::postgres::ClusterHostType::kMaster,

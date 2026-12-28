@@ -319,22 +319,29 @@ components:
     UserLoginDTO:
       type: object
       additionalProperties: false
+      required: [email, password]
       properties:
         email:
           type: string
+          pattern: &user_email_pattern '^[A-Za-z0-9_.-]+@([A-Za-z0-9_-]+[.])+[A-Za-z0-9_-]{2,4}$'
         password:
           type: string
+          minLength: 1
 
     UserRegistrationDTO:
       type: object
       additionalProperties: false
+      required: [username, email, password]
       properties:
         username:
           type: string
+          minLength: 1
         email:
           type: string
+          pattern: *user_email_pattern
         password:
           type: string
+          minLength: 1
         bio:
           type: string
         image:
@@ -346,10 +353,13 @@ components:
       properties:
         email:
           type: string
+          pattern: *user_email_pattern
         username:
           type: string
+          minLength: 1
         password:
           type: string
+          minLength: 1
         bio:
           type: string
         image:
@@ -358,35 +368,43 @@ components:
     CreateArticleRequest:
       type: object
       additionalProperties: false
+      required: [title, description, body]
       properties:
-        title:
+        title: &article_title
           type: string
-        description:
+          minLength: 3
+          maxLength: 256
+        description: &article_description
           type: string
-        body:
+          minLength: 5
+          maxLength: 8192
+        body: &article_body
           type: string
+          minLength: 5
+          maxLength: 65535
         tags:
           type: array
           items:
             type: string
+            minLength: 2
+            maxLength: 256
 
     UpdateArticleRequest:
       type: object
       additionalProperties: false
       properties:
-        title:
-          type: string
-        description:
-          type: string
-        body:
-          type: string
+        title: *article_title
+        description: *article_description
+        body: *article_body
 
     AddComment:
       type: object
       additionalProperties: false
+      required: [body]
       properties:
         body:
           type: string
+          minLength: 1
 
     Article:
       required:

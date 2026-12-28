@@ -9,7 +9,6 @@
 #include "db/sql.hpp"
 #include "handlers/users/user_handler_base.hpp"
 #include "models/user.hpp"
-#include "validators/validators.hpp"
 
 namespace real_medium::handlers::users_login::post {
 
@@ -28,8 +27,6 @@ public:
         const auto user_login =
             FromJsonString(request.RequestBody(), userver::formats::parse::To<LoginUserRequest>{}).user;
 
-        validator::validate(user_login);
-
         auto salt = GetPg().Execute(
             userver::storages::postgres::ClusterHostType::kMaster, sql::kGetSaltByEmail, user_login.email
         );
@@ -38,8 +35,7 @@ public:
             response.SetStatus(userver::server::http::HttpStatus::kNotFound);
             return "null";
         }
-        auto password_hash =
-            userver::crypto::hash::Sha256(user_login.password.value() + salt.AsSingleRow<std::string>());
+        auto password_hash = userver::crypto::hash::Sha256(user_login.password + salt.AsSingleRow<std::string>());
 
         auto user_result = GetPg().Execute(
             userver::storages::postgres::ClusterHostType::kMaster,

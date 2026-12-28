@@ -6,7 +6,6 @@
 #include "db/sql.hpp"
 #include "dto/comment.hpp"
 #include "utils/errors.hpp"
-#include "validators/validators.hpp"
 
 namespace real_medium::handlers::comments::post {
 
@@ -17,8 +16,6 @@ std::string Handler::HandleApiRequest(
     auto user_id = context.GetData(auth::kUserId);
     const auto comment_json =
         FromJsonString(request.RequestBody(), userver::formats::parse::To<NewCommentRequest>{}).comment;
-
-    validator::validate(comment_json);
 
     const auto& comment_body = comment_json.body;
     const auto& slug = request.GetPathArg("slug");

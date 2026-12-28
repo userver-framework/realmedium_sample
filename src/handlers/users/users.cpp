@@ -9,7 +9,6 @@
 #include "models/user.hpp"
 #include "utils/errors.hpp"
 #include "utils/random.hpp"
-#include "validators/validators.hpp"
 
 namespace real_medium::handlers::users::post {
 
@@ -20,10 +19,8 @@ std::string RegisterUser::HandleApiRequest(
     const auto user_register =
         FromJsonString(request.RequestBody(), userver::formats::parse::To<NewUserRequest>{}).user;
 
-    validator::validate(user_register);
-
     auto salt = utils::random::GenerateSalt();
-    auto hash_password = userver::crypto::hash::Sha256(user_register.password.value() + salt);
+    auto hash_password = userver::crypto::hash::Sha256(user_register.password + salt);
     models::User result_user;
     try {
         auto query_result = GetPg().Execute(
